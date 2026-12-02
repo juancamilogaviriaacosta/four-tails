@@ -93,9 +93,14 @@ public class AddressRepository {
 
             FROM gnaf.address_view
 
-            WHERE street_name LIKE ?
-              AND latitude IS NOT NULL
-              AND longitude IS NOT NULL
+            WHERE number_first = 2
+            AND street_name LIKE '%MYLNE%'
+            AND street_type_code LIKE '%STREET%'
+            AND locality_name LIKE '%TOOWOOMBA%'
+            AND state_abbreviation = 'QLD'
+            AND postcode LIKE '4350'
+            AND latitude IS NOT NULL
+            AND longitude IS NOT NULL
 
             LIMIT 10
             """;

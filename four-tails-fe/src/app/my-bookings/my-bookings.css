@@ -544,6 +544,9 @@
 .legend-dot.green { background: #70a268; }
 
 .modal-close {
+	position: absolute;
+	top: 14px;
+	right: 14px;
 	width: 34px;
 	height: 34px;
 	flex: 0 0 34px;
@@ -579,6 +582,7 @@
 }
 
 .cancellation-modal {
+	position: relative;
 	width: min(100%, 460px);
 	padding: 26px;
 	border: 1px solid #e2e9e5;

@@ -55,13 +55,13 @@ public class ServiceService {
 		Service service4 = new Service();
 		service4.setName("House visits");
         service4.setColor("#668bb5");
-        service4.setPricingUnit(PricingUnit.PER_HOUR);
+        service4.setPricingUnit(PricingUnit.PER_SESSION);
 		sr.save(service4);
 
 		Service service5 = new Service();
 		service5.setName("Walking");
         service5.setColor("#d69a55");
-        service5.setPricingUnit(PricingUnit.PER_HOUR);
+        service5.setPricingUnit(PricingUnit.PER_SESSION);
 		sr.save(service5);
 
 		Service service6 = new Service();

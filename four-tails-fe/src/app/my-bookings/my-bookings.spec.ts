@@ -152,9 +152,16 @@ describe('MyBookings', () => {
 
     const replyDialog = fixture.nativeElement.querySelector('#booking-reply-title')?.closest('[role="dialog"]');
     expect(replyDialog?.textContent).toContain('Choose whether to reject or confirm');
-    expect(replyDialog?.querySelector('.booking-reply-reject')?.textContent.trim()).toBe('Reject');
-    expect(replyDialog?.querySelector('.booking-reply-confirm')?.textContent.trim()).toBe('Confirm');
-    (replyDialog?.querySelector('.booking-reply-reject') as HTMLButtonElement).click();
+    (replyDialog?.querySelector('.modal-close') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#booking-reply-title')).toBeNull();
+
+    replyButton.click();
+    fixture.detectChanges();
+    const reopenedReplyDialog = fixture.nativeElement.querySelector('#booking-reply-title')?.closest('[role="dialog"]');
+    expect(reopenedReplyDialog?.querySelector('.booking-reply-reject')?.textContent.trim()).toBe('Reject');
+    expect(reopenedReplyDialog?.querySelector('.booking-reply-confirm')?.textContent.trim()).toBe('Confirm');
+    (reopenedReplyDialog?.querySelector('.booking-reply-reject') as HTMLButtonElement).click();
     fixture.detectChanges();
     const rejectRequest = httpTestingController.expectOne('/api/replyBookingRequest');
     expect(rejectRequest.request.method).toBe('POST');

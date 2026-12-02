@@ -48,7 +48,9 @@
 							<span class="date-number">{{ date | date:'d' }}</span>
 							<span class="cell-bookings">
 								@for (booking of bookingsForDate(date); track $index) {
-									<span class="month-event" [class.booking-canceled-text]="isBookingCancelled(booking)" [style]="{ background: booking.serviceColor }">
+									<span class="month-event"
+									  [class.booking-canceled-text]="isBookingCancelled(booking)"
+									  [style]="{ background: isBookingCancelled(booking) ? '#000000' : booking.serviceColor }">
 										<strong>{{ bookingTimeForDate(booking, date) }}</strong> {{ booking.pets }}
 									</span>
 								}
@@ -70,7 +72,10 @@
 							</button>
 							<div class="week-events">
 								@for (booking of bookingsForDate(date); track $index) {
-									<article (click)="selectDate(booking.startDate)" class="booking-event" [class.booking-canceled-text]="isBookingCancelled(booking)" [style]="{ background: booking.serviceColor }">
+									<article (click)="selectDate(booking.startDate)"
+									  class="booking-event"
+									  [class.booking-canceled-text]="isBookingCancelled(booking)"
+									  [style]="{ background: isBookingCancelled(booking) ? '#000000' : booking.serviceColor }">
 										<time>{{ bookingTimeForDate(booking, date) }}</time>
 										<strong>{{ booking.pets }}</strong>
 										<span>{{ booking.serviceName }}</span>
@@ -94,7 +99,7 @@
 				@for (booking of bookingsForDate(currentDate); track $index) {
 					<article class="agenda-booking">
 						<time [class.booking-canceled-text]="isBookingCancelled(booking)">{{ booking.startDate | date:'HH:mm' }}</time>
-						<span class="agenda-marker" [style]="{ background: booking.serviceColor }"></span>
+						<span class="agenda-marker" [style]="{ background: isBookingCancelled(booking) ? '#000000' : booking.serviceColor }"></span>
 						<div class="agenda-details" [class.booking-canceled-text]="isBookingCancelled(booking)">
 							<h3>{{ booking.serviceName }} with {{ booking.pets }}</h3>
 							<p>{{ auth.getRole() === 'CLIENT' ? booking.providerName : booking.clientName }} </p>
@@ -131,6 +136,9 @@
 							aria-modal="true"
 							aria-labelledby="booking-reply-title"
 							(click)="$event.stopPropagation()">
+							<button class="modal-close" type="button" aria-label="Close dialog"
+									[disabled]="isReplyingBooking"
+									(click)="closeBookingReply()">×</button>
 							<h2 id="booking-reply-title">Reply to booking</h2>
 							<p>Choose whether to reject or confirm {{ booking.serviceName }} with {{ booking.pets }}.</p>
 							<div class="cancellation-actions">
@@ -162,6 +170,8 @@
 							aria-labelledby="cancellation-title"
 							(click)="$event.stopPropagation()"
 						>
+							<button class="modal-close" type="button" aria-label="Close dialog"
+									(click)="closeCancellationModal()">×</button>
 							<h2 id="cancellation-title">Cancel booking</h2>
 							<p>Tell us why you need to cancel {{ booking.serviceName }} with {{ booking.pets }}.</p>
 							<label for="cancellation-reason">Reason for cancellation</label>
@@ -191,5 +201,7 @@
 		@for(tmp of allServices; track $index) {
 			<span class="legend-dot" [style]="{ background: tmp.serviceColor }"></span><span style=>{{ tmp.name }}</span>
 		}
+		<span class="legend-dot" [style]="{ background: '#666666' }"></span><span style=>Rejected</span>
+		<span class="legend-dot" [style]="{ background: '#000000' }"></span><span style=>Cancelled</span>
 	</footer>
 </main>
