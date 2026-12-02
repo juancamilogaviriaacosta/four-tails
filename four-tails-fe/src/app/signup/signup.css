@@ -69,6 +69,12 @@
     border-color: #222;
 }
 
+.password-error {
+    margin: -8px 0 0;
+    color: #b42318;
+    font-size: 13px;
+}
+
 .btn-login {
     height: 54px;
     border: none;
@@ -83,6 +89,11 @@
 
 .btn-login:hover {
     opacity: 0.9;
+}
+
+.btn-login:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
 }
 
 .divider {

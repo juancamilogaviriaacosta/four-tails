@@ -2,6 +2,7 @@
   "signup": {
     "errors": {
       "emailAlreadyRegistered": "An account with this email already exists.",
+      "passwordMismatch": "Passwords do not match.",
       "generic": "Unable to create your account. Please try again."
     }
   }

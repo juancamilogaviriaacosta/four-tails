@@ -21,4 +21,6 @@ public class UserDto {
     private String token;
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String turnstileToken;
 }

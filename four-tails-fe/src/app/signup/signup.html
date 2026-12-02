@@ -25,9 +25,21 @@
                 <label>Password</label>
                 <input type="password" name="password" [(ngModel)]="model.password" required placeholder="********">
             </div>
-            <button type="submit" class="btn-login">
+            <div class="form-group">
+                <label>Confirm your password</label>
+                <input type="password" name="confirmPassword" [(ngModel)]="model.confirmPassword" required
+                       placeholder="********">
+            </div>
+            @if (model.confirmPassword && model.password !== model.confirmPassword) {
+                <p class="password-error">Passwords do not match.</p>
+            }
+            @if (isWeb) {
+                <app-turnstile [siteKey]="environment.turnstileSiteKey" (tokenChange)="onTurnstileTokenChange($event)"/>
+            }
+            <button type="submit" class="btn-login"
+                    [disabled]="loginForm.invalid || model.password !== model.confirmPassword">
                 Sign up
-            </button>
+            </button>            
         </form>
 
         <div class="divider">

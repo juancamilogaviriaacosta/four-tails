@@ -8,6 +8,8 @@
       <env name="PGPASSWORD" value="123456" />
       <env name="PGPORT" value="5432" />
       <env name="PGUSER" value="postgres" />
+      <env name="TURNSTILE_HOSTNAME" value="example.com" />
+      <env name="TURNSTILE_SECRET_KEY" value="1x0000000000000000000000000000000AA" />
     </envs>
     <module name="four-tails-be.main" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="co.com.ftails.be.FourTailsBeApplication" />

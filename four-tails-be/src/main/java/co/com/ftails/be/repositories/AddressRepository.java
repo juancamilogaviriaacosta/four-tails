@@ -108,7 +108,7 @@ public class AddressRepository {
                         rs.getBigDecimal("latitude").doubleValue(),
                         rs.getBigDecimal("longitude").doubleValue()
                 ),
-                query.toUpperCase() + "%"
+                query.replaceAll(" ", "%").toUpperCase()
         );
     }
 }

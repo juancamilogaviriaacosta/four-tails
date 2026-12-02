@@ -2,21 +2,30 @@ package co.com.ftails.be.controllers;
 
 import co.com.ftails.be.dtos.ProviderDto;
 import co.com.ftails.be.dtos.UserDto;
+import co.com.ftails.be.services.TurnstileService;
 import co.com.ftails.be.services.UserService;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @AllArgsConstructor
 public class UserController {
 
     private final UserService us;
+    private final TurnstileService ts;
 
     @PostMapping(path = "api/signUp", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<UserDto> signUp(Authentication authentication, @RequestBody UserDto userDto) {
+        if (userDto.getTurnstileToken() != null) {//TODO fix Play Integrity and App Attest
+            if (!ts.validateToken(userDto.getTurnstileToken())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CAPTCHA verification failed");
+            }
+        }
         UserDto response = us.signUp(authentication, userDto);
         return ResponseEntity.ok(response);
     }

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { AuthService } from '../utils/auth-service';
@@ -7,10 +7,13 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import messagesEn from './messages-en.json';
 import messagesEs from './messages-es.json';
+import { TurnstileComponent } from '../utils/turnstile.component';
+import { environment } from '../../environments/environment';
+import { Capacitor } from '@capacitor/core';
 
 @Component({
   selector: 'app-signup',
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, TurnstileComponent],
   templateUrl: './signup.html',
   styleUrl: './signup.css',
 })
@@ -22,15 +25,23 @@ export class Signup {
 
   @Input() modalMode = false;
   @Output() closed = new EventEmitter<void>();
+  turnstileToken = signal<string | null>(null);
+  readonly environment = environment;
+  readonly isWeb = !Capacitor.isNativePlatform();
 
   model: any = {
     email: '',
     firstName: '',
     lastName: '',
     password: '',
+    confirmPassword: '',
   };
 
   constructor(public router: Router, public auth: AuthService, public loadingService: LoadingService) {
+  }
+
+  onTurnstileTokenChange(token: string | null): void {
+    this.turnstileToken.set(token);
   }
 
   closeSignup() {
@@ -42,8 +53,15 @@ export class Signup {
   }
 
   signUp() {
+    if (this.model.password !== this.model.confirmPassword) {
+      alert(this.messages.signup.errors.passwordMismatch);
+      return;
+    }
+
+    const { confirmPassword, ...signUpPayload } = this.model;
+    const request = {...signUpPayload, turnstileToken: this.turnstileToken() };
     this.loadingService.show();
-    this.auth.signUp(this.model).subscribe({
+    this.auth.signUp(request).subscribe({
       next: (response: any) => {
         if (response?.token) {
           localStorage.setItem('token', response.token);
