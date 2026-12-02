@@ -244,6 +244,18 @@ describe('MyBookings', () => {
     expect(component.isBookingCancelled(booking)).toBe(true);
   });
 
+  it('uses status-specific agenda marker colors and otherwise keeps the service color', () => {
+    const booking = component.bookings[0];
+    booking.status = 'CANCELLED';
+    expect(component.agendaMarkerColor(booking)).toBe('#000000');
+
+    booking.status = 'REJECTED';
+    expect(component.agendaMarkerColor(booking)).toBe('#666666');
+
+    booking.status = 'CONFIRMED';
+    expect(component.agendaMarkerColor(booking)).toBe(booking.serviceColor);
+  });
+
   it('maps each booking status to its badge class and readable label', () => {
     const statuses = ['PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'REJECTED'];
 

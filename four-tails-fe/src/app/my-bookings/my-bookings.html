@@ -50,7 +50,7 @@
 								@for (booking of bookingsForDate(date); track $index) {
 									<span class="month-event"
 									  [class.booking-canceled-text]="isBookingCancelled(booking)"
-									  [style]="{ background: isBookingCancelled(booking) ? '#000000' : booking.serviceColor }">
+									  [style.background]="agendaMarkerColor(booking)">
 										<strong>{{ bookingTimeForDate(booking, date) }}</strong> {{ booking.pets }}
 									</span>
 								}
@@ -75,7 +75,7 @@
 									<article (click)="selectDate(booking.startDate)"
 									  class="booking-event"
 									  [class.booking-canceled-text]="isBookingCancelled(booking)"
-									  [style]="{ background: isBookingCancelled(booking) ? '#000000' : booking.serviceColor }">
+									  [style.background]="agendaMarkerColor(booking)">
 										<time>{{ bookingTimeForDate(booking, date) }}</time>
 										<strong>{{ booking.pets }}</strong>
 										<span>{{ booking.serviceName }}</span>
@@ -99,7 +99,7 @@
 				@for (booking of bookingsForDate(currentDate); track $index) {
 					<article class="agenda-booking">
 						<time [class.booking-canceled-text]="isBookingCancelled(booking)">{{ booking.startDate | date:'HH:mm' }}</time>
-						<span class="agenda-marker" [style]="{ background: isBookingCancelled(booking) ? '#000000' : booking.serviceColor }"></span>
+						<span class="agenda-marker" [style.background]="agendaMarkerColor(booking)"></span>
 						<div class="agenda-details" [class.booking-canceled-text]="isBookingCancelled(booking)">
 							<h3>{{ booking.serviceName }} with {{ booking.pets }}</h3>
 							<p>{{ auth.getRole() === 'CLIENT' ? booking.providerName : booking.clientName }} </p>

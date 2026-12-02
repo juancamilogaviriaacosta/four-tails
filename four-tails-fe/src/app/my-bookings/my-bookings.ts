@@ -273,6 +273,16 @@ export class MyBookings {
     return booking.status === 'CANCELED' || booking.status === 'CANCELLED';
   }
 
+  isBookingRejected(booking: Booking): boolean {
+    return booking.status === 'REJECTED';
+  }
+
+  agendaMarkerColor(booking: Booking): string {
+    if (this.isBookingCancelled(booking)) return '#000000';
+    if (this.isBookingRejected(booking)) return '#666666';
+    return booking.serviceColor;
+  }
+
   isToday(date: Date): boolean {
     return this.isSameDate(date, new Date());
   }
