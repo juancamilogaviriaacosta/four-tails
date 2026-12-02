@@ -5,7 +5,13 @@
 			<div class="booking-title-row">
 				<h1 id="bookings-title">My bookings</h1>
 			</div>
-			<p class="heading-copy">Keep track of the pets and people counting on you.</p>
+		<footer class="calendar-footer">
+			@for(tmp of allServices; track $index) {
+				<span class="legend-dot" [style]="{ background: tmp.serviceColor }"></span><span style=>{{ tmp.name }}</span>
+			}
+			<span class="legend-dot" [style]="{ background: '#666666' }"></span><span style=>Rejected</span>
+			<span class="legend-dot" [style]="{ background: '#000000' }"></span><span style=>Cancelled</span>
+		</footer>			
 		</div>
 		<div class="booking-total" [attr.aria-label]="bookingsThisWeek + ' bookings this week'">
 			<span class="total-number">{{ bookingsThisWeek }}</span>
