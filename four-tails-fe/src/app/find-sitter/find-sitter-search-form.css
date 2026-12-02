@@ -125,6 +125,22 @@
 	color: #c62828;
 }
 
+.location-radius-summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.edit-radius-button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--blue-dark);
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
 .date-fields {
 	min-width: 0;
 	display: grid;
@@ -274,6 +290,53 @@
 
 .pet-modal-done:hover {
 	background: var(--blue-dark);
+}
+
+.radius-modal-form {
+	display: grid;
+	gap: 22px;
+	margin-top: 24px;
+}
+
+.radius-modal-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+.radius-modal-actions button {
+	min-height: 42px;
+	padding: 0 16px;
+	border: 1px solid #cddde1;
+	border-radius: 5px;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.radius-modal-cancel {
+	background: #fff;
+	color: var(--navy);
+}
+
+.radius-modal-save {
+	border-color: var(--blue) !important;
+	background: var(--blue);
+	color: #fff;
+}
+
+.radius-modal-save:hover:not(:disabled) {
+	background: var(--blue-dark);
+}
+
+.radius-modal-save:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.radius-validation-error {
+	color: #c62828;
 }
 
 .address-autocomplete {

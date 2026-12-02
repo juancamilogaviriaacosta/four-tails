@@ -20,6 +20,15 @@ function isSelectedPet(value: unknown): value is SelectedPet {
     && typeof pet['quantity'] === 'number';
 }
 
+function parseFiniteNumber(value: string | null): number | null {
+  if (value === null || value.trim() === '') {
+    return null;
+  }
+
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 @Component({
   selector: 'app-search-sitters',
   imports: [RouterLink, FindSitterSearchForm],
@@ -36,6 +45,9 @@ export class SearchSitters {
   service = '';
   startDate = '';
   endDate = '';
+  latitude: number | null = null;
+  longitude: number | null = null;
+  radius = 30;
 
   constructor(private readonly route: ActivatedRoute, private readonly router: Router) {
     this.pets = this.route.snapshot.queryParamMap.get('pets') ?? '';
@@ -43,6 +55,12 @@ export class SearchSitters {
     this.service = this.route.snapshot.queryParamMap.get('service') ?? '';
     this.startDate = this.route.snapshot.queryParamMap.get('startDate') ?? '';
     this.endDate = this.route.snapshot.queryParamMap.get('endDate') ?? '';
+    this.latitude = parseFiniteNumber(this.route.snapshot.queryParamMap.get('latitude'));
+    this.longitude = parseFiniteNumber(this.route.snapshot.queryParamMap.get('longitude'));
+    const radius = parseFiniteNumber(this.route.snapshot.queryParamMap.get('radius'));
+    if (radius !== null && radius > 0) {
+      this.radius = radius;
+    }
 
     const preload = this.route.snapshot.data['preload'];
     const selectedPets = this.parseSelectedPets();
@@ -88,6 +106,9 @@ export class SearchSitters {
     this.service = filters.service;
     this.startDate = filters.startDate;
     this.endDate = filters.endDate;
+    this.latitude = filters.latitude ?? null;
+    this.longitude = filters.longitude ?? null;
+    this.radius = filters.radius ?? this.radius;
 
     void this.router.navigate([], {
       relativeTo: this.route,

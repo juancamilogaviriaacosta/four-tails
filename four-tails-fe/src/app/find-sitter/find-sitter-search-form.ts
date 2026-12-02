@@ -42,15 +42,17 @@ export class FindSitterSearchForm {
   @Input() service = '';
   @Input() startDate = '';
   @Input() endDate = '';
+  @Input() latitude: number | null = null;
+  @Input() longitude: number | null = null;
+  @Input() radius = 30;
   @Output() search = new EventEmitter<SitterSearchFilters>();
 
   petModalOpen = false;
+  radiusModalOpen = false;
+  radiusDraft: number | null = null;
+  radiusInputTouched = false;
   gettingLocation = false;
   locationError = '';
-
-  latitude: number | null = null;
-  longitude: number | null = null;
-  radius = 30;
 
   private addressAutocompleteService = inject(AddressAutocompleteService);
   private destroyRef = inject(DestroyRef);
@@ -91,6 +93,32 @@ export class FindSitterSearchForm {
 
   closePetModal(): void {
     this.petModalOpen = false;
+  }
+
+  openRadiusModal(): void {
+    this.radiusDraft = this.radius;
+    this.radiusInputTouched = false;
+    this.radiusModalOpen = true;
+  }
+
+  closeRadiusModal(): void {
+    this.radiusModalOpen = false;
+  }
+
+  updateRadiusDraft(event: Event): void {
+    const value = (event.target as HTMLInputElement).valueAsNumber;
+    this.radiusDraft = Number.isNaN(value) ? null : value;
+    this.radiusInputTouched = true;
+  }
+
+  get isRadiusDraftValid(): boolean {
+    return this.radiusDraft !== null && Number.isFinite(this.radiusDraft) && this.radiusDraft > 0;
+  }
+
+  saveRadius(): void {
+    if (!this.isRadiusDraftValid || this.radiusDraft === null) return;
+    this.radius = this.radiusDraft;
+    this.closeRadiusModal();
   }
 
   changePetQuantity(petName: string, change: number): void {

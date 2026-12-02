@@ -59,7 +59,10 @@
 		</div>
 
 		@if (latitude !== null && longitude !== null) {
-		<small> Using selected location ({{ radius }} km radius) </small>
+		<small class="location-radius-summary">
+			Using selected location ({{ radius }} km radius)
+			<button class="edit-radius-button" type="button" (click)="openRadiusModal()">Edit radius</button>
+		</small>
 		} @if (locationError) {
 		<small class="location-error">{{ locationError }}</small>
 		}
@@ -120,6 +123,37 @@
 			</div>
 
 			<button class="pet-modal-done" type="button" (click)="closePetModal()">Done</button>
+		</section>
+	</div>
+}
+
+@if (radiusModalOpen) {
+	<div class="pet-modal-backdrop" (click)="closeRadiusModal()" (keydown.escape)="closeRadiusModal()">
+		<section class="pet-modal" role="dialog" aria-modal="true" aria-labelledby="radius-modal-title"
+			(click)="$event.stopPropagation()">
+			<header class="pet-modal-header">
+				<div>
+					<span class="find-sitter-eyebrow">SEARCH SETTINGS</span>
+					<h2 id="radius-modal-title">Edit search radius</h2>
+				</div>
+				<button class="pet-modal-close" type="button" aria-label="Close radius editor"
+					(click)="closeRadiusModal()">×</button>
+			</header>
+
+			<form class="radius-modal-form" (ngSubmit)="saveRadius()">
+				<div class="form-field">
+					<label for="search-radius">Radius (km)</label>
+					<input id="search-radius" name="radius" type="number" min="0" step="any"
+						[value]="radiusDraft ?? ''" (input)="updateRadiusDraft($event)" required>
+					@if (radiusInputTouched && !isRadiusDraftValid) {
+						<small class="radius-validation-error">Enter a number greater than 0 km.</small>
+					}
+				</div>
+				<div class="radius-modal-actions">
+					<button class="radius-modal-cancel" type="button" (click)="closeRadiusModal()">Cancel</button>
+					<button class="radius-modal-save" type="submit" [disabled]="!isRadiusDraftValid">Save radius</button>
+				</div>
+			</form>
 		</section>
 	</div>
 }

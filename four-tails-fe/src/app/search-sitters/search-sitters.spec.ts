@@ -32,6 +32,9 @@ describe('SearchSitters', () => {
                   service: 'walking',
                   startDate: '2026-10-27',
                   endDate: '2026-10-31',
+                  latitude: '-27.56',
+                  longitude: '151.95',
+                  radius: '42.5',
                 })[name] ?? null,
               },
             },
@@ -55,7 +58,22 @@ describe('SearchSitters', () => {
     expect(component.service).toBe('walking');
     expect(component.startDate).toBe('2026-10-27');
     expect(component.endDate).toBe('2026-10-31');
+    expect(component.latitude).toBe(-27.56);
+    expect(component.longitude).toBe(151.95);
+    expect(component.radius).toBe(42.5);
     expect(component.kindOfPets[0].quantity).toBe(2);
     expect(component.services).toEqual([{ id: 'walking', name: 'Walking' }]);
+  });
+
+  it('passes the selected radius and location to the edit-search form', () => {
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.edit-search-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.location-radius-summary')?.textContent).toContain('42.5 km radius');
+    (fixture.nativeElement.querySelector('.edit-radius-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const radiusInput: HTMLInputElement = fixture.nativeElement.querySelector('#search-radius');
+    expect(radiusInput.value).toBe('42.5');
   });
 });

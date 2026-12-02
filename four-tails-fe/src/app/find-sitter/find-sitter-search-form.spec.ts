@@ -27,4 +27,49 @@ describe('FindSitterSearchForm', () => {
     expect(service.classList.contains('ng-invalid')).toBe(true);
     expect(petPicker.classList.contains('invalid')).toBe(true);
   });
+
+  it('updates the search radius from its dedicated modal', () => {
+    const component = fixture.componentInstance;
+    component.latitude = 1;
+    component.longitude = 2;
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.edit-radius-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeTruthy();
+
+    const radiusInput = fixture.nativeElement.querySelector('#search-radius') as HTMLInputElement;
+    radiusInput.value = '0';
+    radiusInput.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect((fixture.nativeElement.querySelector('.radius-modal-save') as HTMLButtonElement).disabled).toBe(true);
+
+    radiusInput.value = '45.5';
+    radiusInput.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(component.radiusDraft).toBe(45.5);
+    (fixture.nativeElement.querySelector('.radius-modal-save') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(component.radius).toBe(45.5);
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('discards radius changes when the modal is cancelled', () => {
+    const component = fixture.componentInstance;
+    component.latitude = 1;
+    component.longitude = 2;
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.edit-radius-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const radiusInput = fixture.nativeElement.querySelector('#search-radius') as HTMLInputElement;
+    radiusInput.value = '45.5';
+    radiusInput.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.radius-modal-cancel') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(component.radius).toBe(30);
+  });
 });
