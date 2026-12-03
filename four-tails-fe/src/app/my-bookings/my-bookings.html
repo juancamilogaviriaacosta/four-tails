@@ -46,7 +46,43 @@
 
 		@if (activeView === 'All') {
 			<section class="all-bookings" aria-label="All bookings">
-				@for (booking of bookings; track booking.bookingId) {
+				<div class="booking-filters" aria-label="Filter bookings">
+					<label>
+						<span>Service</span>
+						<select #serviceFilter [value]="selectedServiceName" (change)="selectedServiceName = serviceFilter.value">
+							<option value="">All services</option>
+							@for (serviceName of bookingServiceNames; track serviceName) {
+								<option [value]="serviceName">{{ serviceName }}</option>
+							}
+						</select>
+					</label>
+					<label>
+						<span>Status</span>
+						<select #statusFilter [value]="selectedBookingStatus" (change)="selectedBookingStatus = statusFilter.value">
+							<option value="">All statuses</option>
+							@for (status of bookingStatuses; track status) {
+								<option [value]="status">{{ bookingStatusLabel(status) }}</option>
+							}
+						</select>
+					</label>
+					<label>
+						<span>{{ bookingPartnerFilterLabel }}</span>
+						<select
+							#participantFilter
+							[value]="selectedParticipantName"
+							(change)="selectedParticipantName = participantFilter.value"
+						>
+							<option value="">All {{ bookingPartnerFilterLabel.toLowerCase() }}s</option>
+							@for (name of bookingParticipantNames; track name) {
+								<option [value]="name">{{ name }}</option>
+							}
+						</select>
+					</label>
+					//TODO
+					<button class="clear-booking-filters" type="button" (click)="clearBookingFilters()">Clear filters</button>
+				</div>
+
+				@for (booking of filteredBookings; track booking.bookingId) {
 					<article class="all-booking-card" [style.border-left-color]="agendaMarkerColor(booking)">
 						<header class="all-booking-header">
 							<div>
@@ -65,7 +101,7 @@
 						<dl class="all-booking-details">
 							<div>
 								<dt>With</dt>
-								<dd>{{ auth.getRole() === 'CLIENT' ? booking.providerName : booking.clientName }}</dd>
+								<dd>{{ bookingPartnerName(booking) }}</dd>
 							</div>
 							<div>
 								<dt>Fee</dt>
@@ -88,8 +124,8 @@
 				} @empty {
 					<div class="empty-agenda">
 						<span class="empty-spark" aria-hidden="true">✳</span>
-						<h3>No bookings yet</h3>
-						<p>Your bookings will appear here.</p>
+						<h3>{{ bookings.length ? 'No matching bookings' : 'No bookings yet' }}</h3>
+						<p>{{ bookings.length ? 'Try adjusting your filters.' : 'Your bookings will appear here.' }}</p>
 					</div>
 				}
 			</section>

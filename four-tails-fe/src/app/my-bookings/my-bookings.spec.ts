@@ -44,6 +44,7 @@ describe('MyBookings', () => {
                     {
                       bookingId: 2,
                       userName: 'James R.',
+                      clientName: 'Morgan B.',
                       providerId: 2,
                       providerName: 'James R.',
                       serviceId: 2,
@@ -51,7 +52,7 @@ describe('MyBookings', () => {
                       startDate: '2026-11-02T11:30:00',
                       endDate: '2026-11-02T12:30:00',
                       fee: 30,
-                      status: 'CONFIRMED',
+                      status: 'PENDING',
                       color: 'yellow',
                       pets: 'Luna',
                       address: 'Home',
@@ -60,6 +61,7 @@ describe('MyBookings', () => {
                     {
                       bookingId: 3,
                       userName: 'Alex M.',
+                      clientName: 'Casey D.',
                       providerId: 3,
                       providerName: 'Alex M.',
                       serviceId: 3,
@@ -76,6 +78,7 @@ describe('MyBookings', () => {
                     {
                       bookingId: 4,
                       userName: 'Taylor P.',
+                      clientName: 'Avery K.',
                       providerId: 4,
                       providerName: 'Taylor P.',
                       serviceId: 4,
@@ -150,6 +153,49 @@ describe('MyBookings', () => {
     expect(cards[0].textContent).toContain('$25');
     expect(cards[1].textContent).toContain('Day care');
     expect(fixture.nativeElement.querySelector('.period-controls h2')?.textContent.trim()).toBe('All bookings');
+  });
+
+  it('filters all bookings by service, status, and the role-specific person name', () => {
+    fixture.detectChanges();
+    const serviceFilter = fixture.nativeElement.querySelector('.booking-filters select') as HTMLSelectElement;
+    const statusFilter = fixture.nativeElement.querySelectorAll('.booking-filters select')[1] as HTMLSelectElement;
+    const participantFilter = fixture.nativeElement.querySelectorAll('.booking-filters select')[2] as HTMLSelectElement;
+
+    serviceFilter.value = 'Dog walking';
+    serviceFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.all-booking-card')).toHaveLength(1);
+
+    serviceFilter.value = '';
+    serviceFilter.dispatchEvent(new Event('change'));
+    statusFilter.value = 'PENDING';
+    statusFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.all-booking-card')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('.all-booking-card')?.textContent).toContain('Day care');
+
+    statusFilter.value = '';
+    statusFilter.dispatchEvent(new Event('change'));
+    participantFilter.value = 'Jordan P.';
+    participantFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.all-booking-card')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('.all-booking-card')?.textContent).toContain('Dog walking');
+  });
+
+  it('sorts the participant options alphabetically for the current role', () => {
+    fixture.detectChanges();
+    const participantFilter = fixture.nativeElement.querySelectorAll('.booking-filters select')[2] as HTMLSelectElement;
+
+    expect(Array.from(participantFilter.options).slice(1).map((option) => option.textContent)).toEqual([
+      'Avery K.',
+      'Casey D.',
+      'Jordan P.',
+      'Morgan B.',
+    ]);
+
+    vi.spyOn(component.auth, 'getRole').mockReturnValue('CLIENT');
+    expect(component.bookingParticipantNames).toEqual(['Alex M.', 'James R.', 'Sophie L.', 'Taylor P.']);
   });
 
   it('lets a provider reply to a pending booking by rejecting or confirming it', async () => {

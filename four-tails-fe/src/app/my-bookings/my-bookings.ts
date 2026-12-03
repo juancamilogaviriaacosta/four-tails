@@ -34,6 +34,12 @@ interface Booking extends Omit<BookingDto, 'startDate' | 'endDate'> {
   endDate: Date;
 }
 
+interface BookingService {
+  id: number;
+  name: string;
+  serviceColor: string;
+}
+
 interface PendingBooking {
   id: number;
   owner: string;
@@ -63,7 +69,10 @@ export class MyBookings {
   isReplyingBooking = false;
   selectedBookingForCancellation: Booking | null = null;
   cancellationError = '';
-  allServices: any = [];
+  allServices: BookingService[] = [];
+  selectedServiceName = '';
+  selectedBookingStatus = '';
+  selectedParticipantName = '';
 
   constructor (
       private readonly route: ActivatedRoute,
@@ -83,8 +92,8 @@ export class MyBookings {
     }));
   }
 
-  extractAndSortAllServices(bookings: BookingDto[]) {
-    const services = new Map<number, { id: number; name: string; serviceColor: string; }>();
+  extractAndSortAllServices(bookings: BookingDto[]): BookingService[] {
+    const services = new Map<number, BookingService>();
     for (const booking of bookings) {
       if (!services.has(booking.serviceId)) {
         services.set(booking.serviceId, { id: booking.serviceId, name: booking.serviceName, serviceColor: booking.serviceColor });
@@ -117,6 +126,46 @@ export class MyBookings {
     return this.bookings.filter((booking) =>
       this.weekDays.some((date) => this.isSameDate(booking.startDate, date)),
     ).length;
+  }
+
+  get bookingStatuses(): string[] {
+    return [...new Set(this.bookings.map((booking) => booking.status).filter(Boolean))]
+      .sort((first, second) => first.localeCompare(second));
+  }
+
+  get bookingServiceNames(): string[] {
+    return [...new Set(this.bookings.map((booking) => booking.serviceName).filter(Boolean))]
+      .sort((first, second) => first.localeCompare(second));
+  }
+
+  get bookingParticipantNames(): string[] {
+    const names = this.bookings.map((booking) => this.bookingPartnerName(booking))
+      .filter((name): name is string => Boolean(name?.trim()));
+    return [...new Set(names)].sort((first, second) => first.localeCompare(second, undefined, { sensitivity: 'base' }));
+  }
+
+  get filteredBookings(): Booking[] {
+    return this.bookings
+      .filter((booking) =>
+        (!this.selectedServiceName || booking.serviceName === this.selectedServiceName)
+        && (!this.selectedBookingStatus || booking.status === this.selectedBookingStatus)
+        && (!this.selectedParticipantName || this.bookingPartnerName(booking) === this.selectedParticipantName),
+      )
+      .sort((first, second) => first.startDate.getTime() - second.startDate.getTime());
+  }
+
+  get bookingPartnerFilterLabel(): string {
+    return this.auth.getRole() === 'CLIENT' ? 'Provider' : 'Client';
+  }
+
+  bookingPartnerName(booking: Booking): string {
+    return this.auth.getRole() === 'CLIENT' ? booking.providerName : booking.clientName;
+  }
+
+  clearBookingFilters(): void {
+    this.selectedServiceName = '';
+    this.selectedBookingStatus = '';
+    this.selectedParticipantName = '';
   }
 
   openPendingModal(): void {
