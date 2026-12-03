@@ -7,7 +7,7 @@ import { LoadingService } from '../utils/loading-service';
 import { FirebaseNotificationService } from '../firebase/firebase-notification.service';
 import { ApiUrlService } from '../utils/api-url.service';
 
-type CalendarView = 'Month' | 'Week' | 'Day';
+type CalendarView = 'All' | 'Month' | 'Week' | 'Day';
 
 export interface BookingDto {
   bookingId: number;

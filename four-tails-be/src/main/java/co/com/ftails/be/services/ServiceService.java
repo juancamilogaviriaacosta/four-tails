@@ -514,10 +514,8 @@ public class ServiceService {
     public List<BookingDto> getBookings(Long userId, String role, LocalDate startLocalDate, LocalDate endLocalDate) {
         List<BookingDto> response = new ArrayList<>();
         Instant startDate = startLocalDate.atStartOfDay(ZoneOffset.UTC).toInstant();
-        Instant endDate = endLocalDate.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
-        List<Booking> bookings = RoleType.CLIENT.name().equals(role) ?
-                        br.findBookingsForClient(userId, startDate, endDate) :
-                        br.findBookingsForProvider(userId, startDate, endDate);
+        Instant endDate = endLocalDate.atStartOfDay(ZoneOffset.UTC).toInstant();
+        List<Booking> bookings = RoleType.CLIENT.name().equals(role) ? br.findBookingsForClient(userId) : br.findBookingsForProvider(userId);
         for (Booking booking : bookings) {
             BookingDto dto = new BookingDto();
             dto.setBookingId(booking.getId());

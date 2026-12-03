@@ -35,11 +35,16 @@
 			</div>
 
 			<div class="view-switcher" role="group" aria-label="Calendar view">
+				<button type="button" [class.active]="activeView === 'All'" [attr.aria-pressed]="activeView === 'All'" (click)="setView('All')">All</button>
 				<button type="button" [class.active]="activeView === 'Month'" [attr.aria-pressed]="activeView === 'Month'" (click)="setView('Month')">Month</button>
 				<button type="button" [class.active]="activeView === 'Week'" [attr.aria-pressed]="activeView === 'Week'" (click)="setView('Week')">Week</button>
 				<button type="button" [class.active]="activeView === 'Day'" [attr.aria-pressed]="activeView === 'Day'" (click)="setView('Day')">Day</button>
 			</div>
 		</div>
+
+		@if (activeView === 'All') {
+
+		}
 
 		@if (activeView === 'Month') {
 			<div class="month-calendar">
