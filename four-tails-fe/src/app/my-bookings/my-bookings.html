@@ -78,7 +78,15 @@
 							}
 						</select>
 					</label>
-					//TODO
+					<label>
+						<span>Sort</span>
+						<select #sortFilter [value]="selectedBookingSort" (change)="setBookingSort(sortFilter.value)">
+							<option value="date-asc">Date (earliest first)</option>
+							<option value="date-desc">Date (latest first)</option>
+							<option value="fee-asc">Fee (lowest first)</option>
+							<option value="fee-desc">Fee (highest first)</option>
+						</select>
+					</label>
 					<button class="clear-booking-filters" type="button" (click)="clearBookingFilters()">Clear filters</button>
 				</div>
 

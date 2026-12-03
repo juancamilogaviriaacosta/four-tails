@@ -198,6 +198,33 @@ describe('MyBookings', () => {
     expect(component.bookingParticipantNames).toEqual(['Alex M.', 'James R.', 'Sophie L.', 'Taylor P.']);
   });
 
+  it('sorts bookings by date or fee', () => {
+    fixture.detectChanges();
+    const sortFilter = fixture.nativeElement.querySelectorAll('.booking-filters select')[3] as HTMLSelectElement;
+    const getServiceOrder = () => Array.from(
+      fixture.nativeElement.querySelectorAll('.all-booking-service'),
+      (service: Element) => service.textContent?.trim(),
+    );
+
+    expect(getServiceOrder()).toEqual(['Dog walking', 'Day care', 'Pet sitting', 'Home visit']);
+
+    sortFilter.value = 'fee-asc';
+    sortFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(getServiceOrder()).toEqual(['Dog walking', 'Day care', 'Home visit', 'Pet sitting']);
+
+    sortFilter.value = 'date-desc';
+    sortFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(getServiceOrder()).toEqual(['Home visit', 'Pet sitting', 'Day care', 'Dog walking']);
+
+    sortFilter.value = 'fee-desc';
+    sortFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(getServiceOrder()).toEqual(['Pet sitting', 'Home visit', 'Day care', 'Dog walking']);
+  });
+
   it('lets a provider reply to a pending booking by rejecting or confirming it', async () => {
     const booking = component.bookings[3];
     booking.status = 'PENDING';

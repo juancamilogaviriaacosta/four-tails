@@ -8,6 +8,7 @@ import { FirebaseNotificationService } from '../firebase/firebase-notification.s
 import { ApiUrlService } from '../utils/api-url.service';
 
 type CalendarView = 'All' | 'Month' | 'Week' | 'Day';
+type BookingSort = 'date-asc' | 'date-desc' | 'fee-asc' | 'fee-desc';
 
 export interface BookingDto {
   bookingId: number;
@@ -73,6 +74,7 @@ export class MyBookings {
   selectedServiceName = '';
   selectedBookingStatus = '';
   selectedParticipantName = '';
+  selectedBookingSort: BookingSort = 'date-asc';
 
   constructor (
       private readonly route: ActivatedRoute,
@@ -151,7 +153,26 @@ export class MyBookings {
         && (!this.selectedBookingStatus || booking.status === this.selectedBookingStatus)
         && (!this.selectedParticipantName || this.bookingPartnerName(booking) === this.selectedParticipantName),
       )
-      .sort((first, second) => first.startDate.getTime() - second.startDate.getTime());
+      .sort((first, second) => {
+        const dateOrder = first.startDate.getTime() - second.startDate.getTime();
+        const feeOrder = first.fee - second.fee;
+        switch (this.selectedBookingSort) {
+          case 'date-desc':
+            return -dateOrder;
+          case 'fee-asc':
+            return feeOrder || dateOrder;
+          case 'fee-desc':
+            return -feeOrder || dateOrder;
+          default:
+            return dateOrder;
+        }
+      });
+  }
+
+  setBookingSort(value: string): void {
+    if (value === 'date-asc' || value === 'date-desc' || value === 'fee-asc' || value === 'fee-desc') {
+      this.selectedBookingSort = value;
+    }
   }
 
   get bookingPartnerFilterLabel(): string {
