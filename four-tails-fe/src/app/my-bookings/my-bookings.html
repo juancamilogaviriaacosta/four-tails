@@ -22,15 +22,17 @@
 	<section class="calendar" aria-label="Booking calendar">
 		<div class="calendar-toolbar">
 			<div class="period-controls">
-				<button class="today-button" type="button" (click)="goToToday()">Today</button>
-				<div class="arrow-controls" aria-label="Change date">
-					<button type="button" aria-label="Previous period" (click)="navigatePeriod(-1)">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-					</button>
-					<button type="button" aria-label="Next period" (click)="navigatePeriod(1)">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-					</button>
-				</div>
+				@if (activeView !== 'All') {
+					<button class="today-button" type="button" (click)="goToToday()">Today</button>
+					<div class="arrow-controls" aria-label="Change date">
+						<button type="button" aria-label="Previous period" (click)="navigatePeriod(-1)">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+						</button>
+						<button type="button" aria-label="Next period" (click)="navigatePeriod(1)">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+						</button>
+					</div>
+				}
 				<h2>{{ periodLabel }}</h2>
 			</div>
 
@@ -43,7 +45,54 @@
 		</div>
 
 		@if (activeView === 'All') {
-
+			<section class="all-bookings" aria-label="All bookings">
+				@for (booking of bookings; track booking.bookingId) {
+					<article class="all-booking-card" [style.border-left-color]="agendaMarkerColor(booking)">
+						<header class="all-booking-header">
+							<div>
+								<p class="all-booking-service">{{ booking.serviceName }}</p>
+								<h3 [class.booking-canceled-text]="isBookingCancelled(booking)">{{ booking.pets }}</h3>
+							</div>
+							<span class="booking-status" [ngClass]="bookingStatusClass(booking.status)">
+								{{ bookingStatusLabel(booking.status) }}
+							</span>
+						</header>
+						<div class="all-booking-dates">
+							<time [attr.datetime]="booking.startDate.toISOString()">{{ booking.startDate | date:'EEE, MMM d, y · HH:mm' }}</time>
+							<span aria-hidden="true">to</span>
+							<time [attr.datetime]="booking.endDate.toISOString()">{{ booking.endDate | date:'EEE, MMM d, y · HH:mm' }}</time>
+						</div>
+						<dl class="all-booking-details">
+							<div>
+								<dt>With</dt>
+								<dd>{{ auth.getRole() === 'CLIENT' ? booking.providerName : booking.clientName }}</dd>
+							</div>
+							<div>
+								<dt>Fee</dt>
+								<dd>${{ booking.fee | number:'1.0-2' }}</dd>
+							</div>
+							@if (booking.address) {
+								<div>
+									<dt>Address</dt>
+									<dd>{{ booking.address }}</dd>
+								</div>
+							}
+							@if (booking.notes) {
+								<div class="all-booking-notes">
+									<dt>Notes</dt>
+									<dd>{{ booking.notes }}</dd>
+								</div>
+							}
+						</dl>
+					</article>
+				} @empty {
+					<div class="empty-agenda">
+						<span class="empty-spark" aria-hidden="true">✳</span>
+						<h3>No bookings yet</h3>
+						<p>Your bookings will appear here.</p>
+					</div>
+				}
+			</section>
 		}
 
 		@if (activeView === 'Month') {

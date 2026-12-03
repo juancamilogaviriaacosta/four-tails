@@ -27,13 +27,15 @@ describe('MyBookings', () => {
                     {
                       bookingId: 1,
                       userName: 'Sophie L.',
+                      clientName: 'Jordan P.',
                       providerId: 1,
                       providerName: 'Sophie L.',
                       serviceId: 1,
                       serviceName: 'Dog walking',
                       startDate: '2026-10-28T09:00:00',
                       endDate: '2026-10-28T10:00:00',
-                      fare: 25,
+                      fee: 25,
+                      status: 'CONFIRMED',
                       color: 'blue',
                       pets: 'Milo',
                       address: 'Park',
@@ -48,7 +50,8 @@ describe('MyBookings', () => {
                       serviceName: 'Day care',
                       startDate: '2026-11-02T11:30:00',
                       endDate: '2026-11-02T12:30:00',
-                      fare: 30,
+                      fee: 30,
+                      status: 'CONFIRMED',
                       color: 'yellow',
                       pets: 'Luna',
                       address: 'Home',
@@ -63,7 +66,8 @@ describe('MyBookings', () => {
                       serviceName: 'Home visit',
                       startDate: '2026-11-20T00:00:00Z',
                       endDate: '2026-11-20T01:00:00Z',
-                      fare: 35,
+                      fee: 35,
+                      status: 'CONFIRMED',
                       color: 'green',
                       pets: 'Oliver',
                       address: 'Home',
@@ -78,10 +82,11 @@ describe('MyBookings', () => {
                       serviceName: 'Pet sitting',
                       startDate: '2026-11-02T16:00:00',
                       endDate: '2026-11-05T10:00:00',
-                      fare: 80,
+                      fee: 80,
                       color: 'purple',
                       serviceColor: 'purple',
                       pets: 'Poppy',
+                      status: 'CONFIRMED',
                       address: 'Home',
                       notes: '',
                     },
@@ -128,6 +133,23 @@ describe('MyBookings', () => {
     component.currentDate = new Date(2026, 9, 29);
 
     expect(component.bookingsThisWeek).toBe(1);
+  });
+
+  it('should show all bookings as a chronological list with their details', async () => {
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.view-switcher button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const cards = fixture.nativeElement.querySelectorAll('.all-booking-card');
+    expect(cards).toHaveLength(4);
+    expect(cards[0].textContent).toContain('Dog walking');
+    expect(cards[0].textContent).toContain('Milo');
+    expect(cards[0].textContent).toContain('Jordan P.');
+    expect(cards[0].textContent).toContain('$25');
+    expect(cards[1].textContent).toContain('Day care');
+    expect(fixture.nativeElement.querySelector('.period-controls h2')?.textContent.trim()).toBe('All bookings');
   });
 
   it('lets a provider reply to a pending booking by rejecting or confirming it', async () => {

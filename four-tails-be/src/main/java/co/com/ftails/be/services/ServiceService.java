@@ -521,6 +521,7 @@ public class ServiceService {
             dto.setBookingId(booking.getId());
             dto.setStartDate(booking.getStartDate());
             dto.setEndDate(booking.getEndDate());
+            dto.setFee(booking.getFare());
             dto.setClientId(booking.getClient().getUser().getId());
             dto.setClientName(booking.getClient().getUser().getFirstName() + " " + booking.getClient().getUser().getLastName());
             dto.setProviderId(booking.getProvider().getUser().getId());

@@ -20,7 +20,7 @@ export interface BookingDto {
   serviceColor: string;
   startDate: Date;
   endDate: Date;
-  fare: number;
+  fee: number;
   pets: string;
   address: string;
   notes: string;
@@ -54,7 +54,7 @@ interface PendingBooking {
 })
 
 export class MyBookings {
-  activeView: CalendarView = 'Month';
+  activeView: CalendarView = 'All';
   currentDate = new Date();
   weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   bookings: Booking[];
@@ -100,6 +100,7 @@ export class MyBookings {
   }
 
   get periodLabel(): string {
+    if (this.activeView === 'All') return 'All bookings';
     if (this.activeView === 'Month') return this.monthLabel;
     if (this.activeView === 'Day') {
       return new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
