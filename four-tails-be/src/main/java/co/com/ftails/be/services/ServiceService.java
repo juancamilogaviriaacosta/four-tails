@@ -7,6 +7,7 @@ import co.com.ftails.be.dtos.ServiceFeeDto;
 import co.com.ftails.be.entities.*;
 import co.com.ftails.be.repositories.*;
 import lombok.AllArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,10 +18,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @org.springframework.stereotype.Service
 @AllArgsConstructor
@@ -517,23 +515,28 @@ public class ServiceService {
         Instant endDate = endLocalDate.atStartOfDay(ZoneOffset.UTC).toInstant();
         List<Booking> bookings = RoleType.CLIENT.name().equals(role) ? br.findBookingsForClient(userId) : br.findBookingsForProvider(userId);
         for (Booking booking : bookings) {
-            BookingDto dto = new BookingDto();
-            dto.setBookingId(booking.getId());
-            dto.setStartDate(booking.getStartDate());
-            dto.setEndDate(booking.getEndDate());
-            dto.setFee(booking.getFare());
-            dto.setClientId(booking.getClient().getUser().getId());
-            dto.setClientName(booking.getClient().getUser().getFirstName() + " " + booking.getClient().getUser().getLastName());
-            dto.setProviderId(booking.getProvider().getUser().getId());
-            dto.setProviderName(booking.getProvider().getUser().getFirstName() + " " + booking.getProvider().getUser().getLastName());
-            dto.setPets("3 Dogs and 1 Cat");//booking.getPets());
-            dto.setServiceId(booking.getService().getId());
-            dto.setServiceName(booking.getService().getName());
-            dto.setServiceColor(booking.getService().getColor());
-            dto.setStatus(booking.getStatus().name());
+            BookingDto dto = createBookingDto(booking);
             response.add(dto);
         }
         return response;
+    }
+
+    private BookingDto createBookingDto(Booking booking) {
+        BookingDto dto = new BookingDto();
+        dto.setBookingId(booking.getId());
+        dto.setStartDate(booking.getStartDate());
+        dto.setEndDate(booking.getEndDate());
+        dto.setFee(booking.getFare());
+        dto.setClientId(booking.getClient().getUser().getId());
+        dto.setClientName(booking.getClient().getUser().getFirstName() + " " + booking.getClient().getUser().getLastName());
+        dto.setProviderId(booking.getProvider().getUser().getId());
+        dto.setProviderName(booking.getProvider().getUser().getFirstName() + " " + booking.getProvider().getUser().getLastName());
+        dto.setPets("3 Dogs and 1 Cat");//booking.getPets());
+        dto.setServiceId(booking.getService().getId());
+        dto.setServiceName(booking.getService().getName());
+        dto.setServiceColor(booking.getService().getColor());
+        dto.setStatus(booking.getStatus().name());
+        return dto;
     }
 
     public List<BookingDto> cancelBooking(BookingDto bookingDto) {
@@ -549,5 +552,10 @@ public class ServiceService {
         List<BookingDto> bookings = getBookings(id, bookingDto.getCurrentRole(), firstDayOfMonth, lastDayOfMonth);
 
         return bookings;
+    }
+
+    public BookingDto getBooking(Long bookingId) {
+        Booking booking = br.findById(bookingId).get();
+        return createBookingDto(booking);
     }
 }

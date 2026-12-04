@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { vi } from 'vitest';
 
 import { MyBookings } from './my-bookings';
@@ -10,13 +10,16 @@ describe('MyBookings', () => {
   let component: MyBookings;
   let fixture: ComponentFixture<MyBookings>;
   let httpTestingController: HttpTestingController;
+  let router: Pick<Router, 'navigate'>;
 
   beforeEach(async () => {
+    router = { navigate: vi.fn().mockResolvedValue(true) };
     await TestBed.configureTestingModule({
       imports: [MyBookings],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: Router, useValue: router },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -114,6 +117,16 @@ describe('MyBookings', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('navigates to booking details with only the booking id in navigation state', () => {
+    const booking = component.bookings[0];
+
+    component.goToBookingDetails(booking);
+
+    expect(router.navigate).toHaveBeenCalledWith(['/bookings-details'], {
+      state: { bookingId: booking.bookingId },
+    });
   });
 
   it('should use bookings from route data and normalize their start dates', () => {

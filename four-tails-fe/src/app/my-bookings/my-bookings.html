@@ -91,7 +91,7 @@
 				</div>
 
 				@for (booking of filteredBookings; track booking.bookingId) {
-					<article class="all-booking-card" [style.border-left-color]="agendaMarkerColor(booking)">
+					<article class="all-booking-card" [style.border-left-color]="agendaMarkerColor(booking)" (click)="goToBookingDetails(booking)">
 						<header class="all-booking-header">
 							<div>
 								<p class="all-booking-service">{{ booking.serviceName }}</p>

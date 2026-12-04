@@ -21,6 +21,8 @@ import { editProfileResolver } from './edit-profile/edit-profile-resolver';
 import { notificationsResolver } from './notifications/notifications-resolver';
 import { EditSitterProfile } from './edit-sitter-profile/edit-sitter-profile';
 import { editSitterProfileResolver } from './edit-sitter-profile/edit-sitter-profile-resolver';
+import { bookingDetailsResolver } from './booking-details/booking-details-resolver';
+import { BookingDetails } from './booking-details/booking-details';
 
 export const routes: Routes = [
     { path: '', component: MainServices  },
@@ -33,6 +35,7 @@ export const routes: Routes = [
     { path: 'become-sitter', component: BecomeSitter },
     { path: 'sitter-dashboard', component: SitterDashboard },
     { path: 'my-bookings', component: MyBookings, canActivate: [authGuard], resolve: { preload: myBookingsResolver } },
+    { path: 'bookings-details/:id', component: BookingDetails, canActivate: [authGuard], resolve: { preload: bookingDetailsResolver } },
     { path: 'pet-market', component: PetMarket },
     { path: 'my-orders', component: MyOrders },
     { path: 'edit-sitter-profile', component: EditSitterProfile, canActivate: [authGuard], resolve: { preload: editSitterProfileResolver} },

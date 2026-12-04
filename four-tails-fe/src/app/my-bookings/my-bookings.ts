@@ -78,6 +78,7 @@ export class MyBookings {
 
   constructor (
       private readonly route: ActivatedRoute,
+      private readonly router: Router,
       public auth: AuthService,
       private http: HttpClient,
       private loadingService: LoadingService,
@@ -393,5 +394,9 @@ export class MyBookings {
 
   private startOfDay(date: Date): Date {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
+  goToBookingDetails(booking: Booking) {
+    void this.router.navigate([`/bookings-details/${booking.bookingId}`]);
   }
 }

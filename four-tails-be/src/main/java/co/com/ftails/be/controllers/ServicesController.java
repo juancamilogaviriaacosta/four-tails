@@ -83,6 +83,11 @@ public class ServicesController {
         return ResponseEntity.ok(ss.getBookings(userId, role, startDate, endDate));
     }
 
+    @GetMapping("/api/getBooking/{bookingId}")
+    public ResponseEntity<BookingDto> getBooking(@PathVariable("bookingId") Long bookingId) {
+        return ResponseEntity.ok(ss.getBooking(bookingId));
+    }
+
     @PostMapping("/api/cancelBooking")
     public ResponseEntity<List<BookingDto>> cancelBooking(@RequestBody BookingDto bookingDto) {
         return ResponseEntity.ok(ss.cancelBooking(bookingDto));
