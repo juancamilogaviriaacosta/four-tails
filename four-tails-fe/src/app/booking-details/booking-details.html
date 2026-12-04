@@ -1,1 +1,151 @@
-<p>booking-details works!</p>
+<main class="booking-details-page">
+  <div class="booking-details-shell">
+    <a class="back-link" routerLink="/my-bookings">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      <span>Back to my bookings</span>
+    </a>
+
+    @if (booking; as booking) {
+      <header class="booking-heading">
+        <div class="booking-heading-main">
+          <span
+            class="service-mark"
+            [style.background-color]="booking.serviceColor || '#087fae'"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+              <path d="M8.5 12h2l1-2 1.5 4 1-2h1.5" />
+            </svg>
+          </span>
+          <div>
+            <p class="eyebrow">BOOKING DETAILS · #{{ booking.bookingId }}</p>
+            <h1>{{ booking.serviceName || 'Pet care booking' }}</h1>
+            <p class="booking-subtitle">For {{ booking.pets || 'your pets' }}</p>
+          </div>
+        </div>
+        <span [class]="bookingStatusClass(booking.status)">
+          {{ bookingStatusLabel(booking.status) }}
+        </span>
+      </header>
+
+      <div class="booking-details-layout">
+        <div class="booking-details-main">
+          <section class="details-card schedule-card" aria-labelledby="schedule-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">◷</span>
+              <div>
+                <h2 id="schedule-heading">Schedule</h2>
+                <p>Your booking dates and times</p>
+              </div>
+            </div>
+            <div class="date-range">
+              <div class="date-item">
+                <span class="detail-label">STARTS</span>
+                <strong>{{ booking.startDate | date:'EEE, MMM d, y' }}</strong>
+                <span>{{ booking.startDate | date:'h:mm a' }}</span>
+              </div>
+              <span class="date-divider" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+              </span>
+              <div class="date-item">
+                <span class="detail-label">ENDS</span>
+                <strong>{{ booking.endDate | date:'EEE, MMM d, y' }}</strong>
+                <span>{{ booking.endDate | date:'h:mm a' }}</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="details-card people-card" aria-labelledby="people-heading">
+            <div class="section-heading">
+              <span class="section-icon people-icon" aria-hidden="true">♡</span>
+              <div>
+                <h2 id="people-heading">People</h2>
+                <p>Who is part of this booking</p>
+              </div>
+            </div>
+            <div class="people-grid">
+              <div class="person-detail">
+                <span class="person-avatar client-avatar" aria-hidden="true">
+                  {{ booking.clientName?.charAt(0) || 'C' }}
+                </span>
+                <div>
+                  <span class="detail-label">PET PARENT</span>
+                  <strong>{{ booking.clientName || 'Not provided' }}</strong>
+                </div>
+              </div>
+              <div class="person-detail">
+                <span class="person-avatar provider-avatar" aria-hidden="true">
+                  {{ booking.providerName?.charAt(0) || 'P' }}
+                </span>
+                <div>
+                  <span class="detail-label">CARE PROVIDER</span>
+                  <strong>{{ booking.providerName || 'Not provided' }}</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="details-card care-card" aria-labelledby="care-heading">
+            <div class="section-heading">
+              <span class="section-icon care-icon" aria-hidden="true">♥</span>
+              <div>
+                <h2 id="care-heading">Care details</h2>
+                <p>Information shared for this booking</p>
+              </div>
+            </div>
+            <dl class="care-details">
+              <div>
+                <dt>Pets</dt>
+                <dd>{{ booking.pets || 'Not specified' }}</dd>
+              </div>
+              <div>
+                <dt>Address</dt>
+                <dd>{{ booking.address || 'Not provided' }}</dd>
+              </div>
+              @if (booking.notes) {
+                <div class="full-width-detail">
+                  <dt>Notes</dt>
+                  <dd>{{ booking.notes }}</dd>
+                </div>
+              }
+              @if (booking.cancellationReason) {
+                <div class="full-width-detail cancellation-detail">
+                  <dt>Cancellation reason</dt>
+                  <dd>{{ booking.cancellationReason }}</dd>
+                </div>
+              }
+            </dl>
+          </section>
+        </div>
+
+        <aside class="booking-summary" aria-label="Booking summary">
+          <p class="summary-eyebrow">BOOKING SUMMARY</p>
+          <div class="summary-service">
+            <span class="summary-color" [style.background-color]="booking.serviceColor || '#087fae'"></span>
+            <strong>{{ booking.serviceName || 'Pet care' }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Booking reference</span>
+            <strong>#{{ booking.bookingId }}</strong>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="total-row">
+            <span>Total fee</span>
+            <strong>{{ booking.fee | currency:'USD':'symbol':'1.2-2' }}</strong>
+          </div>
+          <p class="summary-note">The booking fee is shown in US dollars.</p>
+        </aside>
+      </div>
+    } @else {
+      <section class="booking-unavailable" role="status">
+        <span class="unavailable-icon" aria-hidden="true">!</span>
+        <h1>Booking details unavailable</h1>
+        <p>We couldn't load this booking. Return to your bookings and try again.</p>
+        <a routerLink="/my-bookings">Go to my bookings</a>
+      </section>
+    }
+  </div>
+</main>
