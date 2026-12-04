@@ -397,6 +397,6 @@ export class MyBookings {
   }
 
   goToBookingDetails(booking: Booking) {
-    void this.router.navigate([`/bookings-details/${booking.bookingId}`]);
+    void this.router.navigate([`/booking-details/${booking.bookingId}`]);
   }
 }

@@ -467,7 +467,7 @@ public class ServiceService {
                 "New Booking Request 🐾",
                 "You have received a new booking request. Check the details.",
                 NotificationType.BOOKING_CREATED,
-                "/my-bookings",
+                "/booking-details/" + booking.getId(),
                 "BOOKING",
                 savedBooking.getId()
         );
@@ -498,10 +498,10 @@ public class ServiceService {
 
         notificationService.sendToUser(
                 booking.getClient().getUser().getId(),
-                "Booking confirmed",
-                "Your booking has been confirmed!",
-                NotificationType.BOOKING_CONFIRMED,
-                "/my-bookings",
+                "Booking updated",
+                "Your booking has been " + bookingDto.getStatus().toLowerCase(),
+                NotificationType.GENERAL,
+                "/booking-details/" + booking.getId(),
                 "BOOKING",
                 booking.getId()
         );
