@@ -521,3 +521,129 @@
     padding: 18px;
   }
 }
+
+.actions-icon {
+  background: #edf6ef;
+  color: #39734b;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.action-description,
+.no-actions-message {
+  margin: -5px 0 16px;
+  color: #687b81;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.no-actions-message {
+  margin: 0;
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.action-button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+}
+
+.action-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.confirm-button {
+  background: var(--blue-dark);
+  color: #fff;
+}
+
+.confirm-button:hover:not(:disabled) {
+  background: #066b94;
+}
+
+.reject-button,
+.dismiss-button {
+  border-color: #dce5e8;
+  background: #fff;
+  color: #53686e;
+}
+
+.reject-button:hover:not(:disabled),
+.dismiss-button:hover:not(:disabled) {
+  border-color: #aabdc2;
+  background: #f7fafb;
+}
+
+.cancel-button {
+  border-color: #edc6c6;
+  background: #fff5f5;
+  color: #a33b3b;
+}
+
+.cancel-button:hover:not(:disabled) {
+  background: #ffe9e9;
+}
+
+.cancellation-form {
+  display: grid;
+  gap: 9px;
+}
+
+.cancellation-form label {
+  color: #40545a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cancellation-form textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  padding: 11px 12px;
+  border: 1px solid #d8e3e6;
+  border-radius: 6px;
+  color: #33464c;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cancellation-form textarea:focus {
+  border-color: var(--blue-dark);
+  outline: 2px solid rgb(8 127 174 / 16%);
+}
+
+.action-feedback {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.action-error {
+  color: #a33b3b;
+}
+
+.action-success {
+  color: #287452;
+}
+
+@media (max-width: 520px) {
+  .action-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

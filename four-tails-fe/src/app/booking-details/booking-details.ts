@@ -1,11 +1,17 @@
+import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { AuthService } from '../utils/auth-service';
+import { ApiUrlService } from '../utils/api-url.service';
 
 interface BookingDetailsData {
   bookingId: number;
+  clientId: number;
   clientName: string | null;
+  providerId: number;
   providerName: string | null;
+  serviceId: number;
   serviceName: string | null;
   serviceColor: string | null;
   startDate: Date | string;
@@ -26,9 +32,31 @@ interface BookingDetailsData {
 })
 export class BookingDetails {
   readonly booking: BookingDetailsData | null;
+  actionError = '';
+  actionMessage = '';
+  isSubmittingAction = false;
+  isCancellationFormOpen = false;
 
-  constructor(route: ActivatedRoute) {
+  constructor(
+    route: ActivatedRoute,
+    private readonly http: HttpClient,
+    private readonly auth: AuthService,
+    private readonly apiUrl: ApiUrlService,
+  ) {
     this.booking = route.snapshot.data['preload']?.booking ?? null;
+  }
+
+  get canReplyToBooking(): boolean {
+    return this.auth.getRole() === 'PROVIDER' && this.booking?.status === 'PENDING';
+  }
+
+  get canCancelBooking(): boolean {
+    if (this.booking?.status !== 'PENDING' && this.booking?.status !== 'CONFIRMED') {
+      return false;
+    }
+
+    return this.auth.getRole() === 'CLIENT'
+      || (this.auth.getRole() === 'PROVIDER' && this.booking.status === 'CONFIRMED');
   }
 
   bookingStatusClass(status: string | null): string {
@@ -38,5 +66,79 @@ export class BookingDetails {
 
   bookingStatusLabel(status: string | null): string {
     return status?.replaceAll('_', ' ') ?? 'Unknown';
+  }
+
+  openCancellationForm(): void {
+    this.isCancellationFormOpen = true;
+    this.actionError = '';
+    this.actionMessage = '';
+  }
+
+  closeCancellationForm(): void {
+    if (this.isSubmittingAction) return;
+    this.isCancellationFormOpen = false;
+    this.actionError = '';
+  }
+
+  cancelBooking(reason: string): void {
+    const booking = this.booking;
+    const currentRole = this.auth.getRole();
+    if (!booking || !this.canCancelBooking || this.isSubmittingAction) return;
+
+    const cancellationReason = reason.trim();
+    if (!cancellationReason) {
+      this.actionError = 'Please provide a reason for cancelling this booking.';
+      return;
+    }
+
+    this.isSubmittingAction = true;
+    this.actionError = '';
+    this.actionMessage = '';
+    this.http.post(`${this.apiUrl.apiUrl}/api/cancelBooking`, {
+      ...booking,
+      cancellationReason,
+      currentRole,
+    }).subscribe({
+      next: () => {
+        booking.status = 'CANCELLED';
+        booking.cancellationReason = cancellationReason;
+        this.isCancellationFormOpen = false;
+        this.isSubmittingAction = false;
+        this.actionMessage = 'Booking cancelled.';
+      },
+      error: (error) => {
+        console.error('Error cancelling booking:', error);
+        this.isSubmittingAction = false;
+        this.actionError = 'Could not cancel this booking. Please try again.';
+      },
+    });
+  }
+
+  replyBooking(status: 'CONFIRMED' | 'REJECTED'): void {
+    const booking = this.booking;
+    if (!booking || !this.canReplyToBooking || this.isSubmittingAction) return;
+
+    this.isSubmittingAction = true;
+    this.actionError = '';
+    this.actionMessage = '';
+    this.http.post(`${this.apiUrl.apiUrl}/api/replyBookingRequest`, {
+      bookingId: booking.bookingId,
+      providerId: booking.providerId,
+      currentRole: this.auth.getRole(),
+      status,
+    }).subscribe({
+      next: () => {
+        booking.status = status;
+        this.isSubmittingAction = false;
+        this.actionMessage = status === 'CONFIRMED'
+          ? 'Booking confirmed.'
+          : 'Booking rejected.';
+      },
+      error: (error) => {
+        console.error('Error replying to booking:', error);
+        this.isSubmittingAction = false;
+        this.actionError = 'Could not update this booking. Please try again.';
+      },
+    });
   }
 }

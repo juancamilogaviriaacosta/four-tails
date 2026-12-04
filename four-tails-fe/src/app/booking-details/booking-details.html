@@ -119,6 +119,94 @@
               }
             </dl>
           </section>
+
+          <section class="details-card booking-actions" aria-labelledby="actions-heading">
+            <div class="section-heading">
+              <span class="section-icon actions-icon" aria-hidden="true">✓</span>
+              <div>
+                <h2 id="actions-heading">Booking response</h2>
+                <p>Manage this booking</p>
+              </div>
+            </div>
+
+            @if (canReplyToBooking) {
+              <p class="action-description">Review the request and let the pet parent know your decision.</p>
+              <div class="action-buttons">
+                <button
+                  class="action-button reject-button"
+                  type="button"
+                  [disabled]="isSubmittingAction"
+                  (click)="replyBooking('REJECTED')"
+                >
+                  Reject
+                </button>
+                <button
+                  class="action-button confirm-button"
+                  type="button"
+                  [disabled]="isSubmittingAction"
+                  (click)="replyBooking('CONFIRMED')"
+                >
+                  {{ isSubmittingAction ? 'Sending…' : 'Accept booking' }}
+                </button>
+              </div>
+            }
+
+            @if (canCancelBooking) {
+              <p class="action-description">
+                {{ booking.status === 'CONFIRMED'
+                  ? 'This booking is confirmed. You can cancel it if plans change.'
+                  : 'You can cancel this booking request if plans change.' }}
+              </p>
+              @if (!isCancellationFormOpen) {
+                <button class="action-button cancel-button" type="button" (click)="openCancellationForm()">
+                  Cancel booking
+                </button>
+              }
+            }
+
+            @if (isCancellationFormOpen && canCancelBooking) {
+              <div class="cancellation-form">
+                <label for="booking-cancellation-reason">Reason for cancellation</label>
+                <textarea
+                  #cancellationReason
+                  id="booking-cancellation-reason"
+                  rows="3"
+                  maxlength="500"
+                  placeholder="Let the other person know why you need to cancel"
+                  [attr.aria-describedby]="actionError ? 'booking-action-error' : null"
+                ></textarea>
+                <div class="action-buttons">
+                  <button
+                    class="action-button dismiss-button"
+                    type="button"
+                    [disabled]="isSubmittingAction"
+                    (click)="closeCancellationForm()"
+                  >
+                    Keep booking
+                  </button>
+                  <button
+                    class="action-button cancel-button"
+                    type="button"
+                    [disabled]="isSubmittingAction"
+                    (click)="cancelBooking(cancellationReason.value)"
+                  >
+                    {{ isSubmittingAction ? 'Cancelling…' : 'Confirm cancellation' }}
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (!canReplyToBooking && !canCancelBooking) {
+              <p class="no-actions-message">No further actions are available for this booking.</p>
+            }
+
+            @if (actionError) {
+              <p id="booking-action-error" class="action-feedback action-error" role="alert">{{ actionError }}</p>
+            }
+            @if (actionMessage) {
+              <p class="action-feedback action-success" role="status">{{ actionMessage }}</p>
+            }
+          </section>
         </div>
 
         <aside class="booking-summary" aria-label="Booking summary">

@@ -1,15 +1,23 @@
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
+import { vi } from 'vitest';
+import { AuthService } from '../utils/auth-service';
+import { ApiUrlService } from '../utils/api-url.service';
 
 import { BookingDetails } from './booking-details';
 
 describe('BookingDetails', () => {
   let component: BookingDetails;
   let fixture: ComponentFixture<BookingDetails>;
-  const booking = {
+  let httpTestingController: HttpTestingController;
+  let booking: typeof bookingTemplate;
+  const auth = { getRole: vi.fn(() => 'CLIENT') };
+  const bookingTemplate = {
     address: null,
     bookingId: 3,
-    cancellationReason: null,
+    cancellationReason: null as string | null,
     clientId: 10,
     clientName: 'Juan Gaviria',
     currentRole: null,
@@ -23,32 +31,46 @@ describe('BookingDetails', () => {
     serviceName: 'Hosting',
     serviceColor: '#4a7144',
     startDate: '2026-12-09T00:00:00Z',
-    status: 'PENDING',
+    status: 'PENDING' as string,
   };
+  const route = { snapshot: { data: { preload: { booking: { ...bookingTemplate } } } } };
+
+  function createComponent(role = 'CLIENT', status = 'PENDING'): void {
+    auth.getRole.mockReturnValue(role);
+    booking = { ...bookingTemplate, status };
+    route.snapshot.data.preload.booking = booking;
+    fixture = TestBed.createComponent(BookingDetails);
+    component = fixture.componentInstance;
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [BookingDetails],
-      providers: [{
-        provide: ActivatedRoute,
-        useValue: { snapshot: { data: { preload: { booking } } } },
-      }],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: auth },
+        { provide: ApiUrlService, useValue: { apiUrl: '' } },
+        { provide: ActivatedRoute, useValue: route },
+      ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(BookingDetails);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+    httpTestingController = TestBed.inject(HttpTestingController);
   });
 
-  it('should create', () => {
+  afterEach(() => {
+    httpTestingController.verify();
+  });
+
+  it('creates and reads the resolved booking', () => {
+    createComponent();
+
     expect(component).toBeTruthy();
-  });
-
-  it('reads the resolved booking', () => {
     expect(component.booking).toEqual(booking);
   });
 
   it('displays the booking details and handles optional fields', () => {
+    createComponent();
     fixture.detectChanges();
 
     const page = fixture.nativeElement as HTMLElement;
@@ -60,5 +82,66 @@ describe('BookingDetails', () => {
     expect(page.textContent).toContain('Address');
     expect(page.textContent).toContain('Not provided');
     expect(page.textContent).not.toContain('Cancellation reason');
+  });
+
+  it('lets a client cancel but not accept or reject a booking', () => {
+    createComponent('CLIENT');
+    fixture.detectChanges();
+
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button'), (button: HTMLButtonElement) =>
+      button.textContent?.trim());
+    expect(buttons).toEqual(['Cancel booking']);
+
+    (fixture.nativeElement.querySelector('.cancel-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const reason = fixture.nativeElement.querySelector('#booking-cancellation-reason') as HTMLTextAreaElement;
+    reason.value = 'Plans changed';
+
+    (fixture.nativeElement.querySelector('.cancel-button') as HTMLButtonElement).click();
+
+    const request = httpTestingController.expectOne('/api/cancelBooking');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      ...booking,
+      cancellationReason: 'Plans changed',
+      currentRole: 'CLIENT',
+    });
+
+    request.flush([]);
+
+    expect(component.booking?.status).toBe('CANCELLED');
+    expect(component.booking?.cancellationReason).toBe('Plans changed');
+  });
+
+  it('lets a provider accept or reject a pending booking', () => {
+    createComponent('PROVIDER');
+    fixture.detectChanges();
+
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button'), (button: HTMLButtonElement) =>
+      button.textContent?.trim());
+    expect(buttons).toEqual(['Reject', 'Accept booking']);
+
+    (fixture.nativeElement.querySelector('.confirm-button') as HTMLButtonElement).click();
+    const request = httpTestingController.expectOne('/api/replyBookingRequest');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      bookingId: booking.bookingId,
+      providerId: booking.providerId,
+      currentRole: 'PROVIDER',
+      status: 'CONFIRMED',
+    });
+    request.flush({ message: 'ok' });
+
+    expect(component.booking?.status).toBe('CONFIRMED');
+    expect(component.canCancelBooking).toBe(true);
+  });
+
+  it('lets a provider cancel a confirmed booking without reply actions', () => {
+    createComponent('PROVIDER', 'CONFIRMED');
+    fixture.detectChanges();
+
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button'), (button: HTMLButtonElement) =>
+      button.textContent?.trim());
+    expect(buttons).toEqual(['Cancel booking']);
   });
 });
