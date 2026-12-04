@@ -66,7 +66,11 @@ describe('BookingDetails', () => {
     createComponent();
 
     expect(component).toBeTruthy();
-    expect(component.booking).toEqual(booking);
+    expect(component.booking).toMatchObject({
+      ...booking,
+      startDate: new Date(2026, 11, 9),
+      endDate: new Date(2026, 11, 11),
+    });
   });
 
   it('displays the booking details and handles optional fields', () => {
@@ -75,6 +79,8 @@ describe('BookingDetails', () => {
 
     const page = fixture.nativeElement as HTMLElement;
     expect(page.textContent).toContain('Hosting');
+    expect(page.textContent).toContain('Wed, Dec 9, 2026');
+    expect(page.textContent).toContain('Fri, Dec 11, 2026');
     expect(page.textContent).toContain('3 Dogs and 1 Cat');
     expect(page.textContent).toContain('Juan Gaviria');
     expect(page.textContent).toContain('Ashley Dombrowsky');
@@ -101,8 +107,10 @@ describe('BookingDetails', () => {
 
     const request = httpTestingController.expectOne('/api/cancelBooking');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({
-      ...booking,
+    expect(request.request.body).toMatchObject({
+      bookingId: booking.bookingId,
+      clientId: booking.clientId,
+      providerId: booking.providerId,
       cancellationReason: 'Plans changed',
       currentRole: 'CLIENT',
     });

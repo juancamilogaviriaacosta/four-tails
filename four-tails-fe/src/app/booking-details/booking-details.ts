@@ -43,7 +43,14 @@ export class BookingDetails {
     private readonly auth: AuthService,
     private readonly apiUrl: ApiUrlService,
   ) {
-    this.booking = route.snapshot.data['preload']?.booking ?? null;
+    const booking: BookingDetailsData | undefined = route.snapshot.data['preload']?.booking;
+    this.booking = booking
+      ? {
+          ...booking,
+          startDate: this.parseBookingDate(booking.startDate),
+          endDate: this.parseBookingDate(booking.endDate),
+        }
+      : null;
   }
 
   get canReplyToBooking(): boolean {
@@ -140,5 +147,24 @@ export class BookingDetails {
         this.actionError = 'Could not update this booking. Please try again.';
       },
     });
+  }
+
+  private parseBookingDate(value: Date | string): Date {
+    const calendarDate = typeof value === 'string'
+      ? /^(\d{4})-(\d{2})-(\d{2})(?:T00:00:00(?:\.0+)?Z)?$/.exec(value)
+      : null;
+    let date: Date;
+    if (calendarDate) {
+      const [year, month, day] = calendarDate.slice(1).map(Number);
+      date = new Date(year, month - 1, day);
+    } else {
+      date = new Date(value);
+    }
+
+    if (Number.isNaN(date.getTime())) {
+      throw new Error(`Invalid booking date: ${value}`);
+    }
+
+    return date;
   }
 }
