@@ -6,6 +6,7 @@ import co.com.ftails.be.dtos.ServiceDto;
 import co.com.ftails.be.dtos.ServiceFeeDto;
 import co.com.ftails.be.entities.*;
 import co.com.ftails.be.repositories.*;
+import co.com.ftails.be.util.EmailTemplate;
 import lombok.AllArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpStatus;
@@ -31,6 +32,7 @@ public class ServiceService {
 	private final RoleRepository rr;
 	private final KindOfPetRepository kr;
     private final BookingRepository br;
+    private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
     private final NotificationService notificationService;
     private final GeoLocationService geoLocationService;
@@ -458,19 +460,15 @@ public class ServiceService {
         booking.setStatus(BookingStatus.PENDING);
         booking.setPets(bookingDto.getPets());
         booking.setAddress(bookingDto.getAddress());
-        br.save(booking);
+        booking = br.save(booking);
 
-        Booking savedBooking = br.save(booking);
-        Long providerUserId = savedBooking.getProvider().getUser().getId();
-        notificationService.sendToUser(
-                providerUserId,
-                "New Booking Request 🐾",
-                "You have received a new booking request. Check the details.",
-                NotificationType.BOOKING_CREATED,
-                "/booking-details/" + booking.getId(),
-                "BOOKING",
-                savedBooking.getId()
-        );
+        String title = "New Booking 🐾";
+        String body = "A new booking has been created. Check the details.";
+        String relativeUrl = "/booking-details/" + booking.getId();
+        String absoluteUrl = "https://4tails.com" + relativeUrl;
+        notificationService.sendToUser(booking.getProvider().getUser().getId(), title, body, NotificationType.BOOKING_CREATED, relativeUrl, "BOOKING", booking.getId());
+        emailService.sendEmail(booking.getProvider().getUser().getEmail(), "4 Tails - " + title, EmailTemplate.bookingUpdated(title, body, absoluteUrl));
+        emailService.sendEmail(booking.getClient().getUser().getEmail(), "4 Tails - " + title, EmailTemplate.bookingUpdated(title, body, absoluteUrl));
         return Map.of("message", "ok");
     }
 
@@ -496,16 +494,14 @@ public class ServiceService {
         booking.setStatus(BookingStatus.valueOf(bookingDto.getStatus()));
         br.save(booking);
 
-        notificationService.sendToUser(
-                booking.getClient().getUser().getId(),
-                "Booking updated",
-                "Your booking has been " + bookingDto.getStatus().toLowerCase(),
-                NotificationType.GENERAL,
-                "/booking-details/" + booking.getId(),
-                "BOOKING",
-                booking.getId()
-        );
-
+        String status = bookingDto.getStatus().toLowerCase();
+        String title = "Booking updated";
+        String body = "Your booking has been " + status;
+        String relativeUrl = "/booking-details/" + booking.getId();
+        String absoluteUrl = "https://4tails.com" + relativeUrl;
+        notificationService.sendToUser(booking.getClient().getUser().getId(), title, body, NotificationType.GENERAL, relativeUrl, "BOOKING", booking.getId());
+        emailService.sendEmail(booking.getClient().getUser().getEmail(), "4 Tails - " + title, EmailTemplate.bookingUpdated(title, body, absoluteUrl));
+        emailService.sendEmail(booking.getProvider().getUser().getEmail(), "4 Tails - " + title, EmailTemplate.bookingUpdated(title, body, absoluteUrl));
         return Map.of("message", "ok");
     }
 

@@ -4,6 +4,7 @@ import co.com.ftails.be.dtos.NotificationDto;
 import co.com.ftails.be.entities.NotificationType;
 import co.com.ftails.be.entities.User;
 import co.com.ftails.be.repositories.UserRepository;
+import co.com.ftails.be.services.EmailService;
 import co.com.ftails.be.services.FirebaseMessagingService;
 import co.com.ftails.be.services.NotificationService;
 import lombok.AllArgsConstructor;
@@ -16,9 +17,11 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 public class NotificationController {
+
     private final FirebaseMessagingService firebaseMessagingService;
     private final NotificationService notificationService;
     private final UserRepository userRepository;
+    private final EmailService emailService;
 
     /*TODO REMOVE*/
     @PostMapping("/api/notifications/sendNotificationAllDevices")
@@ -39,6 +42,22 @@ public class NotificationController {
     public ResponseEntity<String> sendNotification(@RequestParam String token, Authentication authentication) throws Exception {
         String messageId = firebaseMessagingService.sendNotification(token, "4Tails 🐾", "¡Las notificaciones están funcionando!", "/my-bookings");
         return ResponseEntity.ok(messageId);
+    }
+
+    @PostMapping("/api/sendEmail")
+    public ResponseEntity<String> sendEmail(@RequestParam String to) {
+        emailService.sendEmail(to, "4 Tails - Email Test",
+            """
+            <html>
+                <body style="font-family: Arial, sans-serif;">
+                    <h2>Welcome to 4 Tails!</h2>
+                    <p>Your email configuration is working correctly.</p>
+                    <p>Best regards,<br>4 Tails Team</p>
+                </body>
+            </html>
+            """
+        );
+        return ResponseEntity.ok("Email sent successfully");
     }
 
     private Long getAuthenticatedUserId(Authentication authentication) {
