@@ -49,6 +49,7 @@ describe('EditSitterProfile', () => {
                   provider: {
                     id: 8,
                     address: 'Current location',
+                    photos: ['https://example.test/first.jpg'],
                     serviceFees: [
                       {
                         amount: 66,
@@ -85,6 +86,7 @@ describe('EditSitterProfile', () => {
 
   it('maps provider service fees to the service rate model', () => {
     expect(component.availableServices).toEqual([{ id: 1, name: 'Dog walking', pricingUnit: 'PER_DAY' }]);
+    expect(component.photos).toEqual(['https://example.test/first.jpg']);
     expect(component.services).toEqual([
       { id: 1, name: 'Hosting', pricingUnit: 'PER_NIGHT', amount: 66 },
       { id: 2, name: 'Daycare', pricingUnit: 'PER_DAY', amount: 77 },
@@ -92,6 +94,7 @@ describe('EditSitterProfile', () => {
   });
 
   it('adds a service only once and can remove it', () => {
+    component.services = [];
     component.selectedServiceId = 1;
     component.addService();
     expect(component.services).toEqual([
@@ -104,6 +107,14 @@ describe('EditSitterProfile', () => {
 
     component.removeService(1);
     expect(component.services).toEqual([]);
+  });
+
+  it('removes a provider photo', () => {
+    component.photos = ['first.jpg', 'second.jpg'];
+
+    component.removePhoto(0);
+
+    expect(component.photos).toEqual(['second.jpg']);
   });
 
   it('sets the selected address and coordinates', () => {
@@ -140,8 +151,8 @@ describe('EditSitterProfile', () => {
         serviceName: 'Dog walking',
         amount: 25,
         currency: 'AUD',
-        pricingUnit: 'PER_DAY',
       }],
+      photos: ['https://example.test/first.jpg'],
       address: '123 Main Street',
       coverageRadius: 12,
       latitude: 10,

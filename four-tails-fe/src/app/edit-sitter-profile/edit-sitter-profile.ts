@@ -36,11 +36,14 @@ interface SitterProfilePayload {
     amount: number;
     currency: 'AUD'
   }[];
+  photos: string[];
   address: string;
   coverageRadius: number;
   latitude?: number;
   longitude?: number;
 }
+
+const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-edit-sitter-profile',
@@ -51,6 +54,8 @@ interface SitterProfilePayload {
 export class EditSitterProfile {
   availableServices: ServiceOption[] = [];
   services: SitterServiceRate[] = [];
+  photos: string[] = [];
+  photoError = '';
   selectedServiceId: number | string | null = null;
   address = '';
   coverageRadius = 30;
@@ -78,6 +83,7 @@ export class EditSitterProfile {
     
     if(provider.id) {
       this.address = provider.address;
+      this.photos = provider.photos ?? [];
       this.services = provider.serviceFees.map((serviceFee: { serviceId: any; serviceName: any; pricingUnit: any; amount: any; }) => ({
         id: serviceFee.serviceId,
         name: serviceFee.serviceName,
@@ -133,6 +139,40 @@ export class EditSitterProfile {
 
   removeService(serviceId: number | string): void {
     this.services = this.services.filter((service) => service.id !== serviceId);
+  }
+
+  onPhotosSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    this.photoError = '';
+
+    const validFiles = files.filter((file) => file.type.startsWith('image/') && file.size <= MAX_PHOTO_SIZE_BYTES);
+    if (validFiles.length !== files.length) {
+      this.photoError = 'Choose image files that are no larger than 5 MB each.';
+    }
+
+    for (const file of validFiles) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result !== 'string') {
+          this.photoError = 'Could not read one of the selected photos.';
+        } else {
+          this.photos = [...this.photos, reader.result];
+        }
+        this.cdr.markForCheck();
+      };
+      reader.onerror = () => {
+        this.photoError = 'Could not read one of the selected photos.';
+        this.cdr.markForCheck();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    input.value = '';
+  }
+
+  removePhoto(index: number): void {
+    this.photos = this.photos.filter((_, photoIndex) => photoIndex !== index);
   }
 
   clearCoordinates(): void {
@@ -222,6 +262,7 @@ export class EditSitterProfile {
         amount: service.amount,
         currency: 'AUD'
       })),
+      photos: this.photos,
       address,
       coverageRadius: this.coverageRadius,
       ...(this.latitude !== null && this.longitude !== null

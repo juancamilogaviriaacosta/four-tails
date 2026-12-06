@@ -155,6 +155,42 @@
         </div>
       </section>
 
+      <section class="photos-section" aria-labelledby="photos-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="photos-heading">Provider photos</h2>
+            <p>Add photos to show clients your care space and the pets you look after.</p>
+          </div>
+        </div>
+
+        <div class="photo-upload">
+          <label class="photo-upload-button">
+            Add photos
+            <input id="provider-photos" class="photo-file-input" type="file" accept="image/*" multiple
+              (change)="onPhotosSelected($event)" />
+          </label>
+          <small>Choose image files up to 5 MB each.</small>
+        </div>
+
+        @if (photoError) {
+          <p class="status-message error-message" role="alert">{{ photoError }}</p>
+        }
+
+        <div class="photo-grid">
+          @for (photo of photos; track $index; let index = $index) {
+            <figure class="photo-card">
+              <img [src]="photo" [alt]="'Provider photo ' + (index + 1)" />
+              <button class="remove-photo-btn" type="button" (click)="removePhoto(index)"
+                [attr.aria-label]="'Remove photo ' + (index + 1)">
+                Remove
+              </button>
+            </figure>
+          } @empty {
+            <p class="empty-photos">No provider photos added yet.</p>
+          }
+        </div>
+      </section>
+
       @if (saving) {
         <p class="status-message" role="status">Saving sitter profile...</p>
       }

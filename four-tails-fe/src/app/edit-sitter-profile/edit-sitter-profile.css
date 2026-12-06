@@ -203,6 +203,108 @@ h1 {
   text-align: center;
 }
 
+.photo-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.photo-upload-button {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  padding: 0.65rem 1rem;
+  background: var(--yellow);
+  color: var(--navy);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.photo-upload-button:hover {
+  background: #e5a84e;
+}
+
+.photo-upload-button:focus-within {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.photo-file-input {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.photo-upload small {
+  color: #707780;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.photo-card {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  aspect-ratio: 1;
+  margin: 0;
+  border: 1px solid rgba(91, 76, 63, 0.12);
+  border-radius: 14px;
+  background: #faf8f5;
+}
+
+.photo-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.remove-photo-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  min-height: 36px;
+  border: 1px solid rgba(162, 56, 45, 0.25);
+  border-radius: 10px;
+  padding: 0.45rem 0.7rem;
+  background: #fff;
+  color: #a2382d;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.remove-photo-btn:hover {
+  background: #fff1ef;
+}
+
+.remove-photo-btn:focus-visible,
+.photo-upload-button:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.empty-photos {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #707780;
+}
+
 .services-table tbody tr:last-child th,
 .services-table tbody tr:last-child td {
   border-bottom: 0;

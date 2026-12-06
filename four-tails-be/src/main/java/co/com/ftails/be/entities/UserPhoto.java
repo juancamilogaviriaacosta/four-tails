@@ -31,7 +31,7 @@ public class UserPhoto {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "url", nullable = false)
+    @Column(name = "url", nullable = false, columnDefinition = "TEXT")
     private String url;
 
     @Column(name = "is_primary", nullable = false)

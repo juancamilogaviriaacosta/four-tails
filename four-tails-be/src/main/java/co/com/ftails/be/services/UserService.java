@@ -139,13 +139,14 @@ public class UserService {
         user.getRoles().clear();
         user.getRoles().add(rr.findByName(RoleType.PROVIDER.name()));
 
-        user.setPhotos(Utils.createPhotos(user,
-                "https://img.magnific.com/foto-gratis/vista-frontal-hermosa-mujer-abrazando-su-gato-atigrado-parque_23-2148045835.jpg",
-                "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1400&q=85",
-                "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=85",
-                "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=700&q=85",
-                "https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&w=700&q=85"
-        ));
+        if (providerDto.getPhotos() != null) {
+            if (user.getPhotos() == null) {
+                user.setPhotos(new ArrayList<>());
+            } else {
+                user.getPhotos().clear();
+            }
+            user.getPhotos().addAll(Utils.createPhotos(user, providerDto.getPhotos().toArray(String[]::new)));
+        }
         
         User savedUser = ur.save(user);
         return userToDto(savedUser);
