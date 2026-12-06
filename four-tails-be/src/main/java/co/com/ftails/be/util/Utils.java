@@ -1,6 +1,24 @@
 package co.com.ftails.be.util;
 
-public class EmailTemplate {
+import co.com.ftails.be.entities.User;
+import co.com.ftails.be.entities.UserPhoto;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Utils {
+
+    public static List<UserPhoto> createPhotos(User user, String ... urls) {
+        List<UserPhoto> photos = new ArrayList<>();
+        for (int i = 0; i < urls.length ; i++) {
+            UserPhoto photo = new UserPhoto();
+            photo.setUrl(urls[i]);
+            photo.setPrimary(i==0);
+            photo.setUser(user);
+            photos.add(photo);
+        }
+        return photos;
+    }
 
     public static String bookingUpdated(String title, String message, String url) {
         return """
@@ -143,4 +161,3 @@ public class EmailTemplate {
                 .replace("'", "&#x27;");
     }
 }
-

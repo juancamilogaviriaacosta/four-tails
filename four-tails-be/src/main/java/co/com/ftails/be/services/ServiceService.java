@@ -6,20 +6,21 @@ import co.com.ftails.be.dtos.ServiceDto;
 import co.com.ftails.be.dtos.ServiceFeeDto;
 import co.com.ftails.be.entities.*;
 import co.com.ftails.be.repositories.*;
-import co.com.ftails.be.util.EmailTemplate;
+import co.com.ftails.be.util.Utils;
 import lombok.AllArgsConstructor;
-import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
-
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 
 @org.springframework.stereotype.Service
 @AllArgsConstructor
@@ -94,7 +95,7 @@ public class ServiceService {
         user0.setIdentityProviderId(null);
         user0.setEnabled(true);
         user0.setRoles(Arrays.asList(roleAdmin));
-        user0.setPhotos(createPhotos(user0,
+        user0.setPhotos(Utils.createPhotos(user0,
             "https://img.magnific.com/foto-gratis/joven-bella-mujer-caminando-su-perro-parque_1301-3557.jpg"
         ));
         ur.save(user0);
@@ -111,7 +112,7 @@ public class ServiceService {
         user1.setEnabled(true);
         user1.setRoles(Arrays.asList(roleProvider));
         user1.setLastSeen(now);
-        user1.setPhotos(createPhotos(user1,
+        user1.setPhotos(Utils.createPhotos(user1,
             "https://img.magnific.com/foto-gratis/vista-frontal-hermosa-mujer-abrazando-su-gato-atigrado-parque_23-2148045835.jpg",
             "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1400&q=85",
             "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=85",
@@ -131,7 +132,7 @@ public class ServiceService {
         user2.setIdentityProviderId(null);
         user2.setEnabled(true);
         user2.setRoles(Arrays.asList(roleProvider));
-        user2.setPhotos(createPhotos(user2,
+        user2.setPhotos(Utils.createPhotos(user2,
                 "https://img.magnific.com/foto-gratis/joven-bella-mujer-caminando-su-perro-parque_1301-3557.jpg",
                 "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1400&q=85",
                 "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=85",
@@ -151,7 +152,7 @@ public class ServiceService {
         user3.setIdentityProviderId(null);
         user3.setEnabled(true);
         user3.setRoles(Arrays.asList(roleProvider));
-        user3.setPhotos(createPhotos(user3,
+        user3.setPhotos(Utils.createPhotos(user3,
                 "https://img.magnific.com/foto-gratis/paseo-matutino-perro_158595-4280.jpg",
                 "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1400&q=85",
                 "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=85",
@@ -172,7 +173,7 @@ public class ServiceService {
         user4.setEnabled(true);
         user4.setRoles(Arrays.asList(roleProvider));
         user4.setLastSeen(now);
-        user4.setPhotos(createPhotos(user4,
+        user4.setPhotos(Utils.createPhotos(user4,
                 "https://img.magnific.com/foto-gratis/vista-joven-mujer-caucasica-jugando-entrenando-su-perro-dalmata_158595-7698.jpg",
                 "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1400&q=85",
                 "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=85",
@@ -193,7 +194,7 @@ public class ServiceService {
         user5.setEnabled(true);
         user5.setRoles(Arrays.asList(roleProvider));
         user5.setLastSeen(now);
-        user5.setPhotos(createPhotos(user5,
+        user5.setPhotos(Utils.createPhotos(user5,
                 "https://img.magnific.com/foto-gratis/retrato-joven-atractivo-caminando-calle-mochila-sobre-hombros-concepto-urbano_58466-11938.jpg",
                 "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1400&q=85",
                 "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=85",
@@ -214,7 +215,7 @@ public class ServiceService {
         user6.setEnabled(true);
         user6.setRoles(Arrays.asList(roleProvider));
         user6.setLastSeen(now);
-        user6.setPhotos(createPhotos(user6,
+        user6.setPhotos(Utils.createPhotos(user6,
                 "https://img.magnific.com/foto-gratis/mujer-asiatica-paseando-su-perro-husky-al-aire-libre_23-2150764844.jpg",
                 "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1400&q=85",
                 "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=85",
@@ -235,7 +236,7 @@ public class ServiceService {
         user7.setEnabled(true);
         user7.setRoles(Arrays.asList(roleProvider));
         user7.setLastSeen(now);
-        user7.setPhotos(createPhotos(user7,
+        user7.setPhotos(Utils.createPhotos(user7,
                 "https://img.magnific.com/foto-gratis/persona-que-trabaja-casa-perro-mascota_23-2149104714.jpg",
                 "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1400&q=85",
                 "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=85",
@@ -329,7 +330,7 @@ public class ServiceService {
         user8.setEnabled(true);
         user8.setRoles(Arrays.asList(roleClient));
         user8.setLastSeen(now);
-        user8.setPhotos(createPhotos(user8,
+        user8.setPhotos(Utils.createPhotos(user8,
                 "https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&w=700&q=85"
         ));
         ur.save(user8);
@@ -351,18 +352,6 @@ public class ServiceService {
 		kr.save(kp3);
 		return Map.of("message","ok");
 	}
-
-    private List<UserPhoto> createPhotos(User user, String ... urls) {
-        List<UserPhoto> photos = new ArrayList<>();
-        for (int i = 0; i < urls.length ; i++) {
-            UserPhoto photo = new UserPhoto();
-            photo.setUrl(urls[i]);
-            photo.setPrimary(i==0);
-            photo.setUser(user);
-            photos.add(photo);
-        }
-        return photos;
-    }
 
     /*public List<ServiceDto> getServices() {
 		List<Service> services = sr.findAll();
@@ -467,8 +456,8 @@ public class ServiceService {
         String relativeUrl = "/booking-details/" + booking.getId();
         String absoluteUrl = "https://4tails.com" + relativeUrl;
         notificationService.sendToUser(booking.getProvider().getUser().getId(), title, body, NotificationType.BOOKING_CREATED, relativeUrl, "BOOKING", booking.getId());
-        emailService.sendEmail(booking.getProvider().getUser().getEmail(), "4 Tails - " + title, EmailTemplate.bookingUpdated(title, body, absoluteUrl));
-        emailService.sendEmail(booking.getClient().getUser().getEmail(), "4 Tails - " + title, EmailTemplate.bookingUpdated(title, body, absoluteUrl));
+        emailService.sendEmail(booking.getProvider().getUser().getEmail(), "4 Tails - " + title, Utils.bookingUpdated(title, body, absoluteUrl));
+        emailService.sendEmail(booking.getClient().getUser().getEmail(), "4 Tails - " + title, Utils.bookingUpdated(title, body, absoluteUrl));
         return Map.of("message", "ok");
     }
 
@@ -500,8 +489,8 @@ public class ServiceService {
         String relativeUrl = "/booking-details/" + booking.getId();
         String absoluteUrl = "https://4tails.com" + relativeUrl;
         notificationService.sendToUser(booking.getClient().getUser().getId(), title, body, NotificationType.GENERAL, relativeUrl, "BOOKING", booking.getId());
-        emailService.sendEmail(booking.getClient().getUser().getEmail(), "4 Tails - " + title, EmailTemplate.bookingUpdated(title, body, absoluteUrl));
-        emailService.sendEmail(booking.getProvider().getUser().getEmail(), "4 Tails - " + title, EmailTemplate.bookingUpdated(title, body, absoluteUrl));
+        emailService.sendEmail(booking.getClient().getUser().getEmail(), "4 Tails - " + title, Utils.bookingUpdated(title, body, absoluteUrl));
+        emailService.sendEmail(booking.getProvider().getUser().getEmail(), "4 Tails - " + title, Utils.bookingUpdated(title, body, absoluteUrl));
         return Map.of("message", "ok");
     }
 
