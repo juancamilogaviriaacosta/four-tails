@@ -29,6 +29,7 @@ describe('SitterDetails', () => {
                     id: 17,
                     name: 'Maya Watson',
                     fare: 150,
+                    serviceFees: [],
                     photos: [],
                   },
                 },
@@ -55,6 +56,17 @@ describe('SitterDetails', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('fills missing sitter photos with default images until there are six', () => {
+    expect(component.sitter.photos).toEqual([
+      '1-default.png',
+      '2-default.png',
+      '3-default.png',
+      '4-default.png',
+      '5-default.png',
+      '6-default.png',
+    ]);
   });
 
   it('opens the confirmation and cancels without requesting a booking', () => {

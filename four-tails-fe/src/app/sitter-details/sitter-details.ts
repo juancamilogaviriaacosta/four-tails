@@ -9,6 +9,14 @@ import { AuthPromptService } from '../utils/auth-prompt-service';
 import { ApiUrlService } from '../utils/api-url.service';
 import { LoadingService } from '../utils/loading-service';
 
+const DEFAULT_PHOTOS = [
+  '1-default.png',
+  '2-default.png',
+  '3-default.png',
+  '4-default.png',
+  '5-default.png',
+];
+
 @Component({
   selector: 'app-sitter-details',
   imports: [FormsModule, TimeAgoPipe],
@@ -43,7 +51,11 @@ export class SitterDetails {
 
     const sitter = this.ar.snapshot.data['preload'].sitter;
     const matchingServiceFee = sitter.serviceFees.find((fee: any) => fee.serviceId == this.service);
-    this.sitter = {...sitter, feeToDisplay: matchingServiceFee?.amount ?? 0};
+    const photos: string[] = [...(sitter.photos ?? [])];
+    for (const defaultPhoto of DEFAULT_PHOTOS.slice(photos.length)) {
+      photos.push(defaultPhoto);
+    }
+    this.sitter = { ...sitter, photos, feeToDisplay: matchingServiceFee?.amount ?? 0 };
 
     const today = new Date();
     this.startDate = queryParams.get('startDate') ?? Utils.toDateInputValue(today);

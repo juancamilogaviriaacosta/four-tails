@@ -28,7 +28,7 @@
 			<div class="gallery-photo gallery-main">
 				<img [src]="sitter.photos[1]"/>
 			</div>
-			@for (photo of sitter.photos.slice(2); track $index) {
+			@for (photo of sitter.photos.slice(2, 5); track $index) {
 				<div class="gallery-photo">
 					<img [src]="photo"/>
 				</div>
@@ -37,7 +37,7 @@
 				<img [src]="sitter.photos[0]"/>
 				<span>Meet {{ sitter.name }}</span>
 			</div>
-			<span class="photo-count">{{ sitter.photos.length }} photos</span>
+			<span class="photo-count">{{ sitter.photos.slice(0, 5).length }} photos</span>
 		</section>
 
 		<div class="profile-layout">
