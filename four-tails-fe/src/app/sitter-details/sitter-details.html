@@ -25,17 +25,19 @@
 		</header>
 
 		<section class="photo-gallery" aria-label="Photos of Maya and her pet care">
-			<img class="gallery-main" [src]="sitter.photos[1]"/>
-			<div class="gallery-side">
-				@for (photo of sitter.photos.slice(2); track photo) {
-					<img [src]="photo"/>
-				}
-				<div class="gallery-profile">
-					<img [src]="sitter.photos[0]"/>
-					<span>Meet {{ sitter.name }}</span>
-				</div>
+			<div class="gallery-photo gallery-main">
+				<img [src]="sitter.photos[1]"/>
 			</div>
-			<span class="photo-count">{{ sitter.photos.length + 1 }} photos</span>
+			@for (photo of sitter.photos.slice(2); track $index) {
+				<div class="gallery-photo">
+					<img [src]="photo"/>
+				</div>
+			}
+			<div class="gallery-photo gallery-profile">
+				<img [src]="sitter.photos[0]"/>
+				<span>Meet {{ sitter.name }}</span>
+			</div>
+			<span class="photo-count">{{ sitter.photos.length }} photos</span>
 		</section>
 
 		<div class="profile-layout">
