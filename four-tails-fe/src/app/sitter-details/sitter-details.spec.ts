@@ -58,15 +58,45 @@ describe('SitterDetails', () => {
     expect(component).toBeTruthy();
   });
 
-  it('fills missing sitter photos with default images until there are six', () => {
+  it('fills missing sitter photos with the available default images', () => {
     expect(component.sitter.photos).toEqual([
       '1-default.png',
       '2-default.png',
       '3-default.png',
       '4-default.png',
       '5-default.png',
-      '6-default.png',
     ]);
+  });
+
+  it('opens a carousel with all photos and lets the user navigate through them', () => {
+    fixture.detectChanges();
+
+    const photoButton = fixture.nativeElement.querySelector('.photo-count') as HTMLButtonElement;
+    expect(photoButton.textContent).toContain('5 photos');
+    photoButton.click();
+    fixture.detectChanges();
+
+    const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+    expect(dialog.textContent).toContain('1 / 5');
+    expect((dialog.querySelector('img') as HTMLImageElement).getAttribute('src')).toBe('1-default.png');
+
+    (dialog.querySelector('[aria-label="Previous photo"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(dialog.textContent).toContain('5 / 5');
+    expect((dialog.querySelector('img') as HTMLImageElement).getAttribute('src')).toBe('5-default.png');
+
+    (dialog.querySelector('[aria-label="Next photo"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(dialog.textContent).toContain('1 / 5');
+
+    (dialog.querySelector('[aria-label="Next photo"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(dialog.textContent).toContain('2 / 5');
+    expect((dialog.querySelector('img') as HTMLImageElement).getAttribute('src')).toBe('2-default.png');
+
+    (dialog.querySelector('[aria-label="Close photos"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
   });
 
   it('opens the confirmation and cancels without requesting a booking', () => {

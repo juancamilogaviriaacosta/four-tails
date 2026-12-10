@@ -29,6 +29,8 @@ export class SitterDetails {
   bookingConfirmationOpen = false;
   bookingRequested = false;
   bookingError = '';
+  photoModalOpen = false;
+  activePhotoIndex = 0;
   sitter: any;
   pets = '';
   address = '';
@@ -63,6 +65,27 @@ export class SitterDetails {
     const checkout = new Date(today);
     checkout.setDate(checkout.getDate() + 4);
     this.endDate = queryParams.get('endDate') ?? Utils.toDateInputValue(checkout);
+  }
+
+  openPhotoModal(): void {
+    this.activePhotoIndex = 0;
+    this.photoModalOpen = true;
+  }
+
+  closePhotoModal(): void {
+    this.photoModalOpen = false;
+  }
+
+  showPreviousPhoto(): void {
+    const photoCount = this.sitter.photos.length;
+    if (photoCount === 0) return;
+    this.activePhotoIndex = (this.activePhotoIndex - 1 + photoCount) % photoCount;
+  }
+
+  showNextPhoto(): void {
+    const photoCount = this.sitter.photos.length;
+    if (photoCount === 0) return;
+    this.activePhotoIndex = (this.activePhotoIndex + 1) % photoCount;
   }
 
   requestBooking(): void {
