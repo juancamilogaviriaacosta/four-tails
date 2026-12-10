@@ -2,8 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
+import { vi } from 'vitest';
 
 import { SitterDetails } from './sitter-details';
+import { AuthService } from '../utils/auth-service';
 import { AuthPromptService } from '../utils/auth-prompt-service';
 
 describe('SitterDetails', () => {
@@ -106,6 +108,25 @@ describe('SitterDetails', () => {
     component.cancelBooking();
     expect(component.bookingConfirmationOpen).toBe(false);
     expect(component.bookingRequested).toBe(false);
+  });
+
+  it('shows an error instead of booking confirmation for providers', async () => {
+    vi.spyOn(TestBed.inject(AuthService), 'getRole').mockReturnValue('PROVIDER');
+
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.request-button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(component.providerBookingErrorOpen).toBe(true);
+    expect(component.bookingConfirmationOpen).toBe(false);
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Providers cannot book services. Please sign in with a client account to request a booking.',
+    );
+    httpTestingController.expectNone('/api/confirmBooking');
+
+    (fixture.nativeElement.querySelector('.booking-modal-cancel') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(component.providerBookingErrorOpen).toBe(false);
   });
 
   it('sends the booking details and confirms only after the API succeeds', () => {

@@ -27,6 +27,7 @@ export class SitterDetails {
   startDate = '';
   endDate = '';
   bookingConfirmationOpen = false;
+  providerBookingErrorOpen = false;
   bookingRequested = false;
   bookingError = '';
   photoModalOpen = false;
@@ -90,7 +91,16 @@ export class SitterDetails {
 
   requestBooking(): void {
     this.bookingError = '';
+    if (this.auth.getRole() === 'PROVIDER') {
+      this.providerBookingErrorOpen = true;
+      return;
+    }
+
     this.bookingConfirmationOpen = true;
+  }
+
+  closeProviderBookingError(): void {
+    this.providerBookingErrorOpen = false;
   }
 
   cancelBooking(): void {

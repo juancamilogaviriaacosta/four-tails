@@ -135,6 +135,25 @@
 			</section>
 		</div>
 	}
+	@if (providerBookingErrorOpen) {
+		<div class="booking-modal-backdrop">
+			<section
+				class="booking-modal"
+				role="alertdialog"
+				aria-modal="true"
+				aria-labelledby="provider-booking-error-title"
+				aria-describedby="provider-booking-error-description"
+			>
+				<h2 id="provider-booking-error-title">Booking not available</h2>
+				<p id="provider-booking-error-description">
+					You are signed in as a provider. Providers cannot book services. Please sign in with a client account to request a booking.
+				</p>
+				<div class="booking-modal-actions">
+					<button class="booking-modal-cancel" type="button" (click)="closeProviderBookingError()">Close</button>
+				</div>
+			</section>
+		</div>
+	}
 	@if (photoModalOpen) {
 		<div class="photo-modal-backdrop" (click)="closePhotoModal()">
 			<section
