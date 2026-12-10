@@ -1,6 +1,7 @@
 package co.com.ftails.be.services;
 
 import co.com.ftails.be.dtos.BookingDto;
+import co.com.ftails.be.dtos.KindOfPetDto;
 import co.com.ftails.be.dtos.ProviderDto;
 import co.com.ftails.be.dtos.ServiceDto;
 import co.com.ftails.be.dtos.ServiceFeeDto;
@@ -8,6 +9,9 @@ import co.com.ftails.be.entities.*;
 import co.com.ftails.be.repositories.*;
 import co.com.ftails.be.util.Utils;
 import lombok.AllArgsConstructor;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +23,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -37,6 +42,7 @@ public class ServiceService {
     private final PasswordEncoder passwordEncoder;
     private final NotificationService notificationService;
     private final GeoLocationService geoLocationService;
+    private final ObjectMapper objectMapper;
 
     @Transactional
 	public Map<String, String> initDatabase() {
@@ -47,29 +53,29 @@ public class ServiceService {
         service1.setPricingUnit(PricingUnit.PER_NIGHT);
 		sr.save(service1);
 
+		Service service2 = new Service();
+		service2.setName("Daycare");
+        service2.setColor("#8b6ca8");
+        service2.setPricingUnit(PricingUnit.PER_DAY);
+		sr.save(service2);
+
 		Service service3 = new Service();
-		service3.setName("Daycare");
-        service3.setColor("#8b6ca8");
-        service3.setPricingUnit(PricingUnit.PER_DAY);
+		service3.setName("House visits");
+        service3.setColor("#668bb5");
+        service3.setPricingUnit(PricingUnit.PER_SESSION);
 		sr.save(service3);
 
 		Service service4 = new Service();
-		service4.setName("House visits");
-        service4.setColor("#668bb5");
+		service4.setName("Walking");
+        service4.setColor("#d69a55");
         service4.setPricingUnit(PricingUnit.PER_SESSION);
 		sr.save(service4);
 
 		Service service5 = new Service();
-		service5.setName("Walking");
-        service5.setColor("#d69a55");
+		service5.setName("Grooming");
+        service5.setColor("#b5a05c");
         service5.setPricingUnit(PricingUnit.PER_SESSION);
 		sr.save(service5);
-
-		Service service6 = new Service();
-		service6.setName("Grooming");
-        service6.setColor("#b5a05c");
-        service6.setPricingUnit(PricingUnit.PER_SESSION);
-		sr.save(service6);
 
 		Role roleAdmin = new Role();
 		roleAdmin.setName(RoleType.ADMIN.name());
@@ -245,23 +251,17 @@ public class ServiceService {
         ));
         ur.save(user7);
 
-        ServiceFee serviceFee1 = new ServiceFee();
-        serviceFee1.setService(service1);
-        serviceFee1.setAmount(BigDecimal.valueOf(30));
-        serviceFee1.setCurrency("AUD");
-
-        ServiceFee serviceFee2 = new ServiceFee();
-        serviceFee2.setService(service3);
-        serviceFee2.setAmount(BigDecimal.valueOf(30));
-        serviceFee2.setCurrency("AUD");
-
 		Provider provider1 = new Provider();
 		provider1.setDescription("Calm, attentive care for dogs who love a little extra company.");
 		provider1.setRating(4.9);
         provider1.setReviews(12);
-        provider1.setServiceFees(Arrays.asList(serviceFee1, serviceFee2));
-        serviceFee1.setProvider(provider1);
-        serviceFee2.setProvider(provider1);
+        provider1.setServiceFees(Arrays.asList(
+                new ServiceFee(BigDecimal.valueOf(10), "AUD", provider1, service1),
+                new ServiceFee(BigDecimal.valueOf(20), "AUD", provider1, service2),
+                new ServiceFee(BigDecimal.valueOf(30), "AUD", provider1, service3),
+                new ServiceFee(BigDecimal.valueOf(40), "AUD", provider1, service4),
+                new ServiceFee(BigDecimal.valueOf(50), "AUD", provider1, service5)
+        ));
 		provider1.setVerified(true);
 		provider1.setUser(user1);
         provider1.setAddress("Calle 85 # 15-20");
@@ -274,40 +274,69 @@ public class ServiceService {
         provider2.setDescription("Calm, attentive care for dogs who love a little extra company.");
         provider2.setRating(4.9);
         provider2.setReviews(12);
+        provider2.setServiceFees(Arrays.asList(new ServiceFee(BigDecimal.valueOf(22), "AUD", provider2, service2)));
 		provider2.setVerified(true);
 		provider2.setUser(user2);
+        provider2.setAddress("Calle 85 # 15-20");
+        provider2.setCity("Bogotá");
+        provider2.setNeighborhood("Chicó");
+        provider2.setLocation(geoLocationService.createPoint(-74.0520, 4.6760));
 		pr.save(provider2);
 		
 		Provider provider3 = new Provider();
         provider3.setDescription("Calm, attentive care for dogs who love a little extra company.");
         provider3.setRating(4.9);
         provider3.setReviews(12);
+        provider3.setServiceFees(Arrays.asList(new ServiceFee(BigDecimal.valueOf(33), "AUD", provider3, service3)));
 		provider3.setVerified(true);
 		provider3.setUser(user3);
+        provider3.setAddress("Calle 85 # 15-20");
+        provider3.setCity("Bogotá");
+        provider3.setNeighborhood("Chicó");
+        provider3.setLocation(geoLocationService.createPoint(-74.0520, 4.6760));
 		pr.save(provider3);
 
         Provider provider4 = new Provider();
         provider4.setDescription("Calm, attentive care for dogs who love a little extra company.");
         provider4.setRating(4.9);
         provider4.setReviews(12);
+        provider4.setServiceFees(Arrays.asList(new ServiceFee(BigDecimal.valueOf(44), "AUD", provider4, service4)));
         provider4.setVerified(true);
         provider4.setUser(user4);
+        provider4.setAddress("Calle 85 # 15-20");
+        provider4.setCity("Bogotá");
+        provider4.setNeighborhood("Chicó");
+        provider4.setLocation(geoLocationService.createPoint(-74.0520, 4.6760));
         pr.save(provider4);
 
         Provider provider5 = new Provider();
         provider5.setDescription("Calm, attentive care for dogs who love a little extra company.");
         provider5.setRating(4.9);
         provider5.setReviews(12);
+        provider5.setServiceFees(Arrays.asList(new ServiceFee(BigDecimal.valueOf(55), "AUD", provider5, service5)));
         provider5.setVerified(true);
         provider5.setUser(user5);
+        provider5.setAddress("Calle 85 # 15-20");
+        provider5.setCity("Bogotá");
+        provider5.setNeighborhood("Chicó");
+        provider5.setLocation(geoLocationService.createPoint(-74.0520, 4.6760));
         pr.save(provider5);
 
         Provider provider6 = new Provider();
         provider6.setDescription("Calm, attentive care for dogs who love a little extra company.");
         provider6.setRating(4.9);
         provider6.setReviews(12);
+        provider6.setServiceFees(Arrays.asList(
+                new ServiceFee(BigDecimal.valueOf(16), "AUD", provider6, service1),
+                new ServiceFee(BigDecimal.valueOf(36), "AUD", provider6, service3),
+                new ServiceFee(BigDecimal.valueOf(56), "AUD", provider6, service5)
+        ));
         provider6.setVerified(true);
         provider6.setUser(user6);
+        provider6.setAddress("Calle 85 # 15-20");
+        provider6.setCity("Bogotá");
+        provider6.setNeighborhood("Chicó");
+        provider6.setLocation(geoLocationService.createPoint(-74.0520, 4.6760));
         pr.save(provider6);
 
         Provider provider7 = new Provider();
@@ -316,6 +345,10 @@ public class ServiceService {
         provider7.setReviews(12);
         provider7.setVerified(true);
         provider7.setUser(user7);
+        provider7.setAddress("Calle 85 # 15-20");
+        provider7.setCity("Bogotá");
+        provider7.setNeighborhood("Chicó");
+        provider7.setLocation(geoLocationService.createPoint(-74.0520, 4.6760));
         pr.save(provider7);
 
         User user8 = new User();
@@ -507,6 +540,8 @@ public class ServiceService {
     }
 
     private BookingDto createBookingDto(Booking booking) {
+        List<KindOfPet> pets = kr.findAll();
+
         BookingDto dto = new BookingDto();
         dto.setBookingId(booking.getId());
         dto.setStartDate(booking.getStartDate());
@@ -516,12 +551,56 @@ public class ServiceService {
         dto.setClientName(booking.getClient().getUser().getFirstName() + " " + booking.getClient().getUser().getLastName());
         dto.setProviderId(booking.getProvider().getUser().getId());
         dto.setProviderName(booking.getProvider().getUser().getFirstName() + " " + booking.getProvider().getUser().getLastName());
-        dto.setPets("3 Dogs and 1 Cat");//booking.getPets());
+        dto.setPets(formatPets(booking.getPets(), pets, booking.getId()));
         dto.setServiceId(booking.getService().getId());
         dto.setServiceName(booking.getService().getName());
         dto.setServiceColor(booking.getService().getColor());
         dto.setStatus(booking.getStatus().name());
         return dto;
+    }
+
+    private String formatPets(String petsJson, List<KindOfPet> petTypes, Long bookingId) {
+        if (petsJson == null || petsJson.isBlank()) {
+            return "";
+        }
+
+        List<KindOfPetDto> selectedPets;
+        try {
+            selectedPets = objectMapper.readValue(petsJson, new TypeReference<>() {});
+        } catch (JacksonException exception) {
+            throw new IllegalStateException("Invalid pets JSON for booking " + bookingId, exception);
+        }
+        if (selectedPets == null) {
+            return "";
+        }
+
+        Map<Long, String> petNamesById = new HashMap<>();
+        for (KindOfPet petType : petTypes) {
+            petNamesById.put(petType.getId(), petType.getName());
+        }
+
+        List<String> formattedPets = new ArrayList<>();
+        for (KindOfPetDto selectedPet : selectedPets) {
+            if (selectedPet == null || selectedPet.getId() == null || selectedPet.getQuantity() == null) {
+                throw new IllegalStateException("Invalid pet entry for booking " + bookingId);
+            }
+
+            int quantity = selectedPet.getQuantity();
+            if (quantity < 0) {
+                throw new IllegalStateException("Negative pet quantity for booking " + bookingId);
+            }
+            if (quantity == 0) {
+                continue;
+            }
+
+            String petName = petNamesById.get(selectedPet.getId());
+            if (petName == null || petName.isBlank()) {
+                throw new IllegalStateException("Unknown pet type " + selectedPet.getId() + " for booking " + bookingId);
+            }
+            formattedPets.add(quantity + " " + petName + (quantity == 1 ? "" : "s"));
+        }
+
+        return String.join(", ", formattedPets);
     }
 
     public List<BookingDto> cancelBooking(BookingDto bookingDto) {

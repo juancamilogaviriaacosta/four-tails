@@ -50,4 +50,14 @@ public class ServiceFee {
     public void onUpdate() {
         updatedAt = Instant.now();
     }
+
+    public ServiceFee() {
+    }
+
+    public ServiceFee(BigDecimal amount, String currency, Provider provider, Service service) {
+        this.amount = amount;
+        this.currency = currency;
+        this.provider = provider;
+        this.service = service;
+    }
 }

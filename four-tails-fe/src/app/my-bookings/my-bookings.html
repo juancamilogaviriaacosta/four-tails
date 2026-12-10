@@ -7,10 +7,19 @@
 			</div>
 		<footer class="calendar-footer">
 			@for(tmp of allServices; track $index) {
-				<span class="legend-dot" [style]="{ background: tmp.serviceColor }"></span><span style=>{{ tmp.name }}</span>
+				<span class="legend-item">
+					<span class="legend-dot" [style]="{ background: tmp.serviceColor }"></span>
+					<span>{{ tmp.name }}</span>
+				</span>
 			}
-			<span class="legend-dot" [style]="{ background: '#666666' }"></span><span style=>Rejected</span>
-			<span class="legend-dot" [style]="{ background: '#000000' }"></span><span style=>Cancelled</span>
+			<span class="legend-item">
+				<span class="legend-dot" [style]="{ background: '#666666' }"></span>
+				<span>Rejected</span>
+			</span>
+			<span class="legend-item">
+				<span class="legend-dot" [style]="{ background: '#000000' }"></span>
+				<span>Cancelled</span>
+			</span>
 		</footer>			
 		</div>
 		<div class="booking-total" [attr.aria-label]="bookingsThisWeek + ' bookings this week'">
@@ -303,9 +312,18 @@
 
 	<footer class="calendar-footer">
 		@for(tmp of allServices; track $index) {
-			<span class="legend-dot" [style]="{ background: tmp.serviceColor }"></span><span style=>{{ tmp.name }}</span>
+			<span class="legend-item">
+				<span class="legend-dot" [style]="{ background: tmp.serviceColor }"></span>
+				<span>{{ tmp.name }}</span>
+			</span>
 		}
-		<span class="legend-dot" [style]="{ background: '#666666' }"></span><span style=>Rejected</span>
-		<span class="legend-dot" [style]="{ background: '#000000' }"></span><span style=>Cancelled</span>
+		<span class="legend-item">
+			<span class="legend-dot" [style]="{ background: '#666666' }"></span>
+			<span>Rejected</span>
+		</span>
+		<span class="legend-item">
+			<span class="legend-dot" [style]="{ background: '#000000' }"></span>
+			<span>Cancelled</span>
+		</span>
 	</footer>
 </main>

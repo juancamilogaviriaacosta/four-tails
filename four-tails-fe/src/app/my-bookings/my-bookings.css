@@ -648,15 +648,23 @@
 .calendar-footer {
 	display: flex;
 	align-items: center;
+	flex-wrap: wrap;
 	gap: 8px;
 	padding: 16px 2px;
 	font-size: 12px;
 }
 
+.legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+}
+
 .legend-dot {
+	flex: 0 0 auto;
 	width: 9px;
 	height: 9px;
-	margin-left: 14px;
 	border-radius: 50%;
 }
 
