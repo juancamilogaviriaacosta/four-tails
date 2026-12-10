@@ -201,7 +201,9 @@
             }
 
             @if (actionError) {
-              <p id="booking-action-error" class="action-feedback action-error" role="alert">{{ actionError }}</p>
+              @if (!replyConfirmationStatus) {
+                <p id="booking-action-error" class="action-feedback action-error" role="alert">{{ actionError }}</p>
+              }
             }
             @if (actionMessage) {
               <p class="action-feedback action-success" role="status">{{ actionMessage }}</p>
@@ -227,6 +229,44 @@
           <p class="summary-note">The booking fee is shown in US dollars.</p>
         </aside>
       </div>
+
+      @if (replyConfirmationStatus; as replyStatus) {
+        <div class="reply-confirmation-backdrop">
+          <section
+            class="reply-confirmation-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reply-confirmation-title"
+            aria-describedby="reply-confirmation-description"
+          >
+            <h2 id="reply-confirmation-title">Are you sure?</h2>
+            <p id="reply-confirmation-description">
+              Are you sure you want to {{ replyStatus === 'CONFIRMED' ? 'accept' : 'reject' }} this booking?
+            </p>
+            <div class="reply-confirmation-actions">
+              <button
+                class="action-button dismiss-button reply-confirmation-no"
+                type="button"
+                [disabled]="isSubmittingAction"
+                (click)="cancelReplyConfirmation()"
+              >
+                No
+              </button>
+              <button
+                class="action-button confirm-button reply-confirmation-yes"
+                type="button"
+                [disabled]="isSubmittingAction"
+                (click)="confirmReplyBooking()"
+              >
+                {{ isSubmittingAction ? 'Sending…' : 'Yes' }}
+              </button>
+            </div>
+            @if (actionError) {
+              <p id="booking-action-error" class="action-feedback action-error" role="alert">{{ actionError }}</p>
+            }
+          </section>
+        </div>
+      }
     } @else {
       <section class="booking-unavailable" role="status">
         <span class="unavailable-icon" aria-hidden="true">!</span>

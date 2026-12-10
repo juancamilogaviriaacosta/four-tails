@@ -36,6 +36,7 @@ export class BookingDetails {
   actionMessage = '';
   isSubmittingAction = false;
   isCancellationFormOpen = false;
+  replyConfirmationStatus: 'CONFIRMED' | 'REJECTED' | null = null;
 
   constructor(
     route: ActivatedRoute,
@@ -128,9 +129,24 @@ export class BookingDetails {
     const booking = this.booking;
     if (!booking || !this.canReplyToBooking || this.isSubmittingAction) return;
 
-    this.isSubmittingAction = true;
+    this.replyConfirmationStatus = status;
     this.actionError = '';
     this.actionMessage = '';
+  }
+
+  cancelReplyConfirmation(): void {
+    if (this.isSubmittingAction) return;
+    this.replyConfirmationStatus = null;
+    this.actionError = '';
+  }
+
+  confirmReplyBooking(): void {
+    const booking = this.booking;
+    const status = this.replyConfirmationStatus;
+    if (!booking || !status || !this.canReplyToBooking || this.isSubmittingAction) return;
+
+    this.isSubmittingAction = true;
+    this.actionError = '';
     this.http.post(`${this.apiUrl.apiUrl}/api/replyBookingRequest`, {
       bookingId: booking.bookingId,
       providerId: booking.providerId,
@@ -140,6 +156,7 @@ export class BookingDetails {
       next: () => {
         booking.status = status;
         this.isSubmittingAction = false;
+        this.replyConfirmationStatus = null;
         this.actionMessage = status === 'CONFIRMED'
           ? 'Booking confirmed.'
           : 'Booking rejected.';

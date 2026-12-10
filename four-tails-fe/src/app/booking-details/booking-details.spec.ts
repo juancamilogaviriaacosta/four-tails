@@ -130,6 +130,11 @@ describe('BookingDetails', () => {
     expect(buttons).toEqual(['Reject', 'Accept booking']);
 
     (fixture.nativeElement.querySelector('.confirm-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Are you sure you want to accept this booking?');
+    expect(httpTestingController.match('/api/replyBookingRequest')).toHaveLength(0);
+
+    (fixture.nativeElement.querySelector('.reply-confirmation-yes') as HTMLButtonElement)?.click();
     const request = httpTestingController.expectOne('/api/replyBookingRequest');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
@@ -144,6 +149,21 @@ describe('BookingDetails', () => {
     expect(component.canCancelBooking).toBe(true);
   });
 
+  it('does not reply when the provider dismisses the confirmation modal', () => {
+    createComponent('PROVIDER');
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.reject-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Are you sure you want to reject this booking?');
+
+    (fixture.nativeElement.querySelector('.dismiss-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+    expect(httpTestingController.match('/api/replyBookingRequest')).toHaveLength(0);
+    expect(component.booking?.status).toBe('PENDING');
+  });
+
   it('lets a provider cancel a confirmed booking without reply actions', () => {
     createComponent('PROVIDER', 'CONFIRMED');
     fixture.detectChanges();
@@ -152,4 +172,5 @@ describe('BookingDetails', () => {
       button.textContent?.trim());
     expect(buttons).toEqual(['Cancel booking']);
   });
+
 });
