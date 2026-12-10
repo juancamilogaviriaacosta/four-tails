@@ -8,10 +8,14 @@ import co.com.ftails.be.dtos.ServiceFeeDto;
 import co.com.ftails.be.entities.*;
 import co.com.ftails.be.repositories.*;
 import co.com.ftails.be.util.Utils;
+import co.com.ftails.be.events.BookingCreatedNotificationEvent;
+import co.com.ftails.be.events.BookingCancelledNotificationEvent;
+import co.com.ftails.be.events.BookingUpdatedNotificationEvent;
 import lombok.AllArgsConstructor;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +47,7 @@ public class ServiceService {
     private final NotificationService notificationService;
     private final GeoLocationService geoLocationService;
     private final ObjectMapper objectMapper;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional
 	public Map<String, String> initDatabase() {
@@ -470,10 +475,15 @@ public class ServiceService {
         return dto;
     }
 
+    @Transactional
     public Map<String, String> confirmBooking(BookingDto bookingDto) {
+        Client client = cr.finByUserId(bookingDto.getClientId());
+        Provider provider = pr.findById(bookingDto.getProviderId())
+                .orElseThrow(() -> new IllegalArgumentException("Provider not found: " + bookingDto.getProviderId()));
+
         Booking booking = new Booking();
-        booking.setClient(cr.finByUserId(bookingDto.getClientId()));
-        booking.setProvider(pr.getReferenceById(bookingDto.getProviderId()));
+        booking.setClient(client);
+        booking.setProvider(provider);
         booking.setService(sr.getReferenceById(bookingDto.getServiceId()));
         booking.setStartDate(bookingDto.getStartDate());
         booking.setEndDate(bookingDto.getEndDate());
@@ -482,15 +492,14 @@ public class ServiceService {
         booking.setStatus(BookingStatus.PENDING);
         booking.setPets(bookingDto.getPets());
         booking.setAddress(bookingDto.getAddress());
-        booking = br.save(booking);
+        final Booking savedBooking = br.save(booking);
 
-        String title = "New Booking 🐾";
-        String body = "A new booking has been created. Check the details.";
-        String relativeUrl = "/booking-details/" + booking.getId();
-        String absoluteUrl = "https://4tails.com" + relativeUrl;
-        notificationService.sendToUser(booking.getProvider().getUser().getId(), title, body, NotificationType.BOOKING_CREATED, relativeUrl, "BOOKING", booking.getId());
-        emailService.sendEmail(booking.getProvider().getUser().getEmail(), "4 Tails - " + title, Utils.bookingUpdated(title, body, absoluteUrl));
-        emailService.sendEmail(booking.getClient().getUser().getEmail(), "4 Tails - " + title, Utils.bookingUpdated(title, body, absoluteUrl));
+        applicationEventPublisher.publishEvent(new BookingCreatedNotificationEvent(
+                savedBooking.getId(),
+                provider.getUser().getId(),
+                provider.getUser().getEmail(),
+                client.getUser().getEmail()));
+
         return Map.of("message", "ok");
     }
 
@@ -516,14 +525,12 @@ public class ServiceService {
         booking.setStatus(BookingStatus.valueOf(bookingDto.getStatus()));
         br.save(booking);
 
-        String status = bookingDto.getStatus().toLowerCase();
-        String title = "Booking updated";
-        String body = "Your booking has been " + status;
-        String relativeUrl = "/booking-details/" + booking.getId();
-        String absoluteUrl = "https://4tails.com" + relativeUrl;
-        notificationService.sendToUser(booking.getClient().getUser().getId(), title, body, NotificationType.GENERAL, relativeUrl, "BOOKING", booking.getId());
-        emailService.sendEmail(booking.getClient().getUser().getEmail(), "4 Tails - " + title, Utils.bookingUpdated(title, body, absoluteUrl));
-        emailService.sendEmail(booking.getProvider().getUser().getEmail(), "4 Tails - " + title, Utils.bookingUpdated(title, body, absoluteUrl));
+        applicationEventPublisher.publishEvent(new BookingUpdatedNotificationEvent(
+                booking.getId(),
+                booking.getClient().getUser().getId(),
+                booking.getClient().getUser().getEmail(),
+                booking.getProvider().getUser().getEmail(),
+                booking.getStatus().name()));
         return Map.of("message", "ok");
     }
 
@@ -541,7 +548,6 @@ public class ServiceService {
 
     private BookingDto createBookingDto(Booking booking) {
         List<KindOfPet> pets = kr.findAll();
-
         BookingDto dto = new BookingDto();
         dto.setBookingId(booking.getId());
         dto.setStartDate(booking.getStartDate());
@@ -603,18 +609,27 @@ public class ServiceService {
         return String.join(", ", formattedPets);
     }
 
+    @Transactional
     public List<BookingDto> cancelBooking(BookingDto bookingDto) {
         Booking booking = br.findById(bookingDto.getBookingId()).get();
         booking.setStatus(BookingStatus.CANCELLED);
         booking.setCancellationReason(bookingDto.getCancellationReason());
         br.save(booking);
 
+        boolean cancelledByClient = RoleType.CLIENT.name().equals(bookingDto.getCurrentRole());
+        applicationEventPublisher.publishEvent(new BookingCancelledNotificationEvent(
+                booking.getId(),
+                cancelledByClient
+                        ? booking.getProvider().getUser().getId()
+                        : booking.getClient().getUser().getId(),
+                booking.getClient().getUser().getEmail(),
+                booking.getProvider().getUser().getEmail()));
+
         Long id = RoleType.CLIENT.name().equals(bookingDto.getCurrentRole()) ? bookingDto.getClientId() : bookingDto.getProviderId();
         LocalDate date = booking.getStartDate().atZone(ZoneOffset.UTC).toLocalDate();
         LocalDate firstDayOfMonth = date.withDayOfMonth(1);
         LocalDate lastDayOfMonth = date.withDayOfMonth(date.lengthOfMonth());
         List<BookingDto> bookings = getBookings(id, bookingDto.getCurrentRole(), firstDayOfMonth, lastDayOfMonth);
-
         return bookings;
     }
 

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../utils/auth-service';
 import { ApiUrlService } from '../utils/api-url.service';
@@ -39,6 +39,7 @@ export class BookingDetails {
 
   constructor(
     route: ActivatedRoute,
+    public cdr: ChangeDetectorRef,
     private readonly http: HttpClient,
     private readonly auth: AuthService,
     private readonly apiUrl: ApiUrlService,
@@ -112,11 +113,13 @@ export class BookingDetails {
         this.isCancellationFormOpen = false;
         this.isSubmittingAction = false;
         this.actionMessage = 'Booking cancelled.';
+        this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('Error cancelling booking:', error);
         this.isSubmittingAction = false;
         this.actionError = 'Could not cancel this booking. Please try again.';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -140,11 +143,13 @@ export class BookingDetails {
         this.actionMessage = status === 'CONFIRMED'
           ? 'Booking confirmed.'
           : 'Booking rejected.';
+        this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('Error replying to booking:', error);
         this.isSubmittingAction = false;
         this.actionError = 'Could not update this booking. Please try again.';
+        this.cdr.markForCheck();
       },
     });
   }
