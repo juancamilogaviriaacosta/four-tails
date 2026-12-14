@@ -8,6 +8,7 @@ import co.com.ftails.be.events.BookingCreatedNotificationEvent;
 import co.com.ftails.be.events.BookingCancelledNotificationEvent;
 import co.com.ftails.be.events.BookingUpdatedNotificationEvent;
 import lombok.AllArgsConstructor;
+import org.springframework.security.core.Authentication;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
@@ -652,5 +653,18 @@ public class ServiceService {
             providerRequests.add(dto);
         }
         return providerRequests;
+    }
+
+    public ProviderRequestDto createProviderRequest(Authentication authentication, ProviderRequestDto providerRequestDto) {
+        ProviderRequest providerRequest = new ProviderRequest();
+        providerRequest.setId(providerRequestDto.getId());
+        providerRequest.setInsurance(providerRequestDto.getInsurance());
+        providerRequest.setPhotId(providerRequestDto.getPhotId());
+        providerRequest.setPoliceCheck(providerRequestDto.getPoliceCheck());
+        providerRequest.setSelfie(providerRequestDto.getSelfie());
+        providerRequest.setStatus(ProviderRequestStatus.CHECKING);
+        providerRequest.setUser(ur.findByEmail(authentication.getName()).get());
+        prr.save(providerRequest);
+        return providerRequestDto;
     }
 }

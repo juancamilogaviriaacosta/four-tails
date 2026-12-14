@@ -11,6 +11,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import co.com.ftails.be.services.ServiceService;
@@ -105,5 +106,10 @@ public class ServicesController {
     @GetMapping("/api/getProviderRequests/{pageNumber}")
     public ResponseEntity<List<ProviderRequestDto>> getProviderRequests(@PathVariable("pageNumber") Integer pageNumber) {
         return ResponseEntity.ok(ss.getProviderRequests(pageNumber));
+    }
+
+    @PostMapping("/api/createProviderRequest")
+    public ResponseEntity<ProviderRequestDto> createProviderRequest(Authentication authentication, @RequestBody ProviderRequestDto dto) {
+        return ResponseEntity.ok(ss.createProviderRequest(authentication, dto));
     }
 }

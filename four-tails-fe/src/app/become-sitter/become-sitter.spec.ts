@@ -56,10 +56,33 @@ describe('BecomeSitter', () => {
     component.onFileSelected('photId', { target: input } as unknown as Event);
 
     expect(component.selectedFiles.photId).toBe(file);
-    httpTesting.expectNone('http://localhost:8080/api/submitChecks');
+    httpTesting.expectNone('http://localhost:8080/api/createProviderRequest');
   });
 
-  it('should submit selected files to submitChecks', () => {
+  it('should reject a file larger than the upload limit', () => {
+    const input = document.createElement('input');
+    const file = new File([new Uint8Array(1024 * 1024 + 1)], 'large.pdf');
+    Object.defineProperty(input, 'files', { value: [file] });
+
+    component.onFileSelected('photId', { target: input } as unknown as Event);
+
+    expect(component.selectedFiles.photId).toBeUndefined();
+    expect(component.submitError).toContain('1 MB');
+    httpTesting.expectNone('http://localhost:8080/api/createProviderRequest');
+  });
+
+  it('should reject files whose total size exceeds the upload limit', () => {
+    component.selectedFiles.photId = new File([new Uint8Array(600 * 1024)], 'photo-id.pdf');
+    component.selectedFiles.policeCheck = new File([new Uint8Array(500 * 1024)], 'police.pdf');
+    component.selectedFiles.selfie = new File(['selfie'], 'selfie.jpg');
+
+    component.submitChecks();
+
+    expect(component.submitError).toContain('1 MB');
+    httpTesting.expectNone('http://localhost:8080/api/createProviderRequest');
+  });
+
+  it('should submit selected files to createProviderRequest', () => {
     component.selectedFiles.photId = new File(['photo'], 'photo-id.pdf');
     component.selectedFiles.policeCheck = new File(['police'], 'police.pdf');
     component.selectedFiles.insurance = new File(['insurance'], 'insurance.pdf');
@@ -67,15 +90,15 @@ describe('BecomeSitter', () => {
 
     component.submitChecks();
 
-    const request = httpTesting.expectOne('http://localhost:8080/api/submitChecks');
+    const request = httpTesting.expectOne('http://localhost:8080/api/createProviderRequest');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toBeInstanceOf(FormData);
-
-    const formData = request.request.body as FormData;
-    expect(formData.has('photId')).toBe(true);
-    expect(formData.has('policeCheck')).toBe(true);
-    expect(formData.has('insurance')).toBe(true);
-    expect(formData.has('selfie')).toBe(true);
+    expect(request.request.detectContentTypeHeader()).toBe('application/json');
+    expect(request.request.body).toEqual({
+      photId: 'photo-id.pdf',
+      policeCheck: 'police.pdf',
+      insurance: 'insurance.pdf',
+      selfie: 'selfie.jpg',
+    });
 
     request.flush(null);
     expect(navigatedTo).toEqual(['/edit-sitter-profile']);
