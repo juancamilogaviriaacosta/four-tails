@@ -46,7 +46,7 @@ export class BecomeSitter {
     input.value = '';
   }
 
-  submitChecks(): void {
+  async submitChecks(): Promise<void> {
     const requiredChecks: ProviderCheckKey[] = ['photId', 'policeCheck', 'selfie'];
     const missingChecks = requiredChecks.filter((check) => !this.selectedFiles[check]);
 
@@ -63,27 +63,44 @@ export class BecomeSitter {
       return;
     }
 
-    const providerRequest = {
-      photId: this.selectedFiles.photId?.name ?? '',
-      policeCheck: this.selectedFiles.policeCheck?.name ?? '',
-      insurance: this.selectedFiles.insurance?.name ?? '',
-      selfie: this.selectedFiles.selfie?.name ?? '',
-    };
-
     this.isSubmitting = true;
     this.submitError = '';
 
-    this.http.post<void>(`${this.apiUrl.apiUrl}/api/createProviderRequest`, providerRequest).subscribe({
-      next: () => {
-        this.isSubmitting = false;
-        this.router.navigate(['/edit-sitter-profile']);
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.isSubmitting = false;
-        this.submitError = 'Unable to submit your checks. Please try again.';
-        this.cdr.markForCheck();
-      },
+    try {
+      const providerRequest = {
+        photId: await this.fileToBase64(this.selectedFiles.photId!),
+        policeCheck: await this.fileToBase64(this.selectedFiles.policeCheck!),
+        insurance: this.selectedFiles.insurance
+          ? await this.fileToBase64(this.selectedFiles.insurance)
+          : '',
+        selfie: await this.fileToBase64(this.selectedFiles.selfie!),
+      };
+
+      this.http.post<void>(`${this.apiUrl.apiUrl}/api/createProviderRequest`, providerRequest).subscribe({
+        next: () => {
+          this.isSubmitting = false;
+          this.router.navigate(['/edit-sitter-profile']);
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.isSubmitting = false;
+          this.submitError = 'Unable to submit your checks. Please try again.';
+          this.cdr.markForCheck();
+        },
+      });
+    } catch {
+      this.isSubmitting = false;
+      this.submitError = 'Unable to read your checks. Please try again.';
+      this.cdr.markForCheck();
+    }
+  }
+
+  private fileToBase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? ''));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
     });
   }
 }

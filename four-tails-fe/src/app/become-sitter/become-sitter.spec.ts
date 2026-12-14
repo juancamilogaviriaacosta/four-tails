@@ -82,23 +82,21 @@ describe('BecomeSitter', () => {
     httpTesting.expectNone('http://localhost:8080/api/createProviderRequest');
   });
 
-  it('should submit selected files to createProviderRequest', () => {
+  it('should submit selected files as base64 to createProviderRequest', async () => {
     component.selectedFiles.photId = new File(['photo'], 'photo-id.pdf');
     component.selectedFiles.policeCheck = new File(['police'], 'police.pdf');
     component.selectedFiles.insurance = new File(['insurance'], 'insurance.pdf');
     component.selectedFiles.selfie = new File(['selfie'], 'selfie.jpg');
 
-    component.submitChecks();
+    await component.submitChecks();
 
     const request = httpTesting.expectOne('http://localhost:8080/api/createProviderRequest');
     expect(request.request.method).toBe('POST');
     expect(request.request.detectContentTypeHeader()).toBe('application/json');
-    expect(request.request.body).toEqual({
-      photId: 'photo-id.pdf',
-      policeCheck: 'police.pdf',
-      insurance: 'insurance.pdf',
-      selfie: 'selfie.jpg',
-    });
+    expect(request.request.body.photId).toMatch(/^data:[^;]+;base64,/);
+    expect(request.request.body.policeCheck).toMatch(/^data:[^;]+;base64,/);
+    expect(request.request.body.insurance).toMatch(/^data:[^;]+;base64,/);
+    expect(request.request.body.selfie).toMatch(/^data:[^;]+;base64,/);
 
     request.flush(null);
     expect(navigatedTo).toEqual(['/edit-sitter-profile']);

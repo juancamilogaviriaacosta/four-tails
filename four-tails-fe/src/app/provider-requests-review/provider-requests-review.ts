@@ -14,6 +14,11 @@ interface ProviderRequest {
   status: string;
 }
 
+interface DocumentPreview {
+  title: string;
+  source: string;
+}
+
 @Component({
   selector: 'app-provider-requests-review',
   imports: [DatePipe],
@@ -24,6 +29,7 @@ export class ProviderRequestsReview {
   readonly pageSize = 5;
   currentPage = 1;
   providerRequests: ProviderRequest[];
+  selectedDocument: DocumentPreview | null = null;
 
   constructor(route: ActivatedRoute) {
     this.providerRequests = route.snapshot.data['preload'].providerRequests ?? [];
@@ -46,5 +52,39 @@ export class ProviderRequestsReview {
     if (page >= 1 && page <= this.totalPages) {
       this.currentPage = page;
     }
+  }
+
+  openDocument(title: string, value: string): void {
+    const source = this.buildImageSource(value);
+
+    if (source) {
+      this.selectedDocument = { title, source };
+    }
+  }
+
+  closeDocument(): void {
+    this.selectedDocument = null;
+  }
+
+  private buildImageSource(value: string): string {
+    const normalizedValue = value?.trim();
+
+    if (!normalizedValue) {
+      return '';
+    }
+
+    if (normalizedValue.startsWith('data:image/')) {
+      return normalizedValue;
+    }
+
+    const mimeType = normalizedValue.startsWith('iVBORw0KGgo')
+      ? 'image/png'
+      : normalizedValue.startsWith('/9j/')
+        ? 'image/jpeg'
+        : normalizedValue.startsWith('R0lGOD')
+          ? 'image/gif'
+          : 'image/jpeg';
+
+    return `data:${mimeType};base64,${normalizedValue}`;
   }
 }

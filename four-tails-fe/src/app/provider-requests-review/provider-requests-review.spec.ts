@@ -50,4 +50,17 @@ describe('ProviderRequestsReview', () => {
 
     expect(component.visibleRequests.length).toBe(1);
   });
+
+  it('should open and close a base64 document preview', () => {
+    component.openDocument('Photo ID', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB');
+
+    expect(component.selectedDocument?.title).toBe('Photo ID');
+    expect(component.selectedDocument?.source).toBe(
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB',
+    );
+
+    component.closeDocument();
+
+    expect(component.selectedDocument).toBeNull();
+  });
 });

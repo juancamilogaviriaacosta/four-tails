@@ -57,10 +57,14 @@
                   <div class="request-details__documents">
                     <dt>Verification documents</dt>
                     <dd>
-                      <a [href]="request.photId" target="_blank" rel="noopener noreferrer">Photo ID</a>
-                      <a [href]="request.policeCheck" target="_blank" rel="noopener noreferrer">Police check</a>
-                      <a [href]="request.insurance" target="_blank" rel="noopener noreferrer">Insurance</a>
-                      <a [href]="request.selfie" target="_blank" rel="noopener noreferrer">Selfie</a>
+                      <button type="button" (click)="openDocument('Photo ID', request.photId)"
+                        [disabled]="!request.photId">Photo ID</button>
+                      <button type="button" (click)="openDocument('Police check', request.policeCheck)"
+                        [disabled]="!request.policeCheck">Police check</button>
+                      <button type="button" (click)="openDocument('Insurance', request.insurance)"
+                        [disabled]="!request.insurance">Insurance</button>
+                      <button type="button" (click)="openDocument('Selfie', request.selfie)"
+                        [disabled]="!request.selfie">Selfie</button>
                     </dd>
                   </div>
                 </dl>
@@ -100,3 +104,19 @@
     </nav>
   }
 </main>
+
+@if (selectedDocument) {
+  <div class="document-modal-backdrop" (click)="closeDocument()" (document:keydown.escape)="closeDocument()">
+    <section class="document-modal" role="dialog" aria-modal="true" aria-labelledby="document-modal-title"
+      (click)="$event.stopPropagation()">
+      <header class="document-modal__header">
+        <h2 id="document-modal-title">{{ selectedDocument.title }}</h2>
+        <button type="button" aria-label="Close document" (click)="closeDocument()">×</button>
+      </header>
+
+      <div class="document-modal__content">
+        <img [src]="selectedDocument.source" [alt]="selectedDocument.title" />
+      </div>
+    </section>
+  </div>
+}
