@@ -39,19 +39,31 @@
     <article class="check-card">
       <div class="check-icon">🪪</div>
       <h2>Photo ID</h2>
-      <span class="status status-done">
-        <span class="status-dot"></span>
-        Done
-      </span>
+      <input
+        #photoIdInput
+        class="visually-hidden"
+        type="file"
+        accept="image/*,.pdf"
+        (change)="onFileSelected('photId', $event)"
+      />
+      <button class="upload-button" type="button" (click)="photoIdInput.click()">
+        {{ selectedFiles.photId ? 'Selected' : 'Upload' }}
+      </button>
     </article>
 
     <article class="check-card">
       <div class="check-icon">👮</div>
       <h2>Police check</h2>
-      <span class="status status-checking">
-        <span class="status-dot"></span>
-        Checking
-      </span>
+      <input
+        #policeCheckInput
+        class="visually-hidden"
+        type="file"
+        accept="image/*,.pdf"
+        (change)="onFileSelected('policeCheck', $event)"
+      />
+      <button class="upload-button" type="button" (click)="policeCheckInput.click()">
+        {{ selectedFiles.policeCheck ? 'Selected' : 'Upload' }}
+      </button>
     </article>
 
     <article class="check-card">
@@ -60,19 +72,43 @@
         <span class="shield-mini">♥</span>
       </div>
       <h2>Insurance <span class="optional">(optional)</span></h2>
-      <button class="upload-button">Upload</button>
+      <input
+        #insuranceInput
+        class="visually-hidden"
+        type="file"
+        accept="image/*,.pdf"
+        (change)="onFileSelected('insurance', $event)"
+      />
+      <button class="upload-button" type="button" (click)="insuranceInput.click()">
+        {{ selectedFiles.insurance ? 'Selected' : 'Upload' }}
+      </button>
     </article>
 
     <article class="check-card">
       <div class="check-icon">🛡️</div>
       <h2>Selfie</h2>
-      <button class="upload-button">Upload</button>
+      <input
+        #selfieInput
+        class="visually-hidden"
+        type="file"
+        accept="image/*"
+        (change)="onFileSelected('selfie', $event)"
+      />
+      <button class="upload-button" type="button" (click)="selfieInput.click()">
+        {{ selectedFiles.selfie ? 'Selected' : 'Upload' }}
+      </button>
     </article>
 
   </section>
 
   <div class="checks-actions">
     <button class="checks-actions__cancel" type="button">Cancel</button>
-    <button class="checks-actions__submit" type="button" (click) = navigateToEditSitterProfile()>Submit checks</button>
+    <button class="checks-actions__submit" type="button" (click)="submitChecks()" [disabled]="isSubmitting">
+      {{ isSubmitting ? 'Submitting...' : 'Submit checks' }}
+    </button>
   </div>
+
+  @if (submitError) {
+    <p class="checks-error" role="alert">{{ submitError }}</p>
+  }
 </div>

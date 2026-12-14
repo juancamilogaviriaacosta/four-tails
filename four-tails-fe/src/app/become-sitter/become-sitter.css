@@ -17,6 +17,16 @@ button {
   cursor: pointer;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .safety-checks {
   --blue: #079dc2;
   --dark-blue: #10204f;
@@ -204,6 +214,12 @@ button {
   background: #078bb0;
 }
 
+.upload-button:focus-visible,
+.checks-actions button:focus-visible {
+  outline: 3px solid #a6ddea;
+  outline-offset: 2px;
+}
+
 .checks-actions {
   width: 100%;
   display: grid;
@@ -241,6 +257,18 @@ button {
 
 .checks-actions__submit:hover {
   background: #078bb0;
+}
+
+.checks-actions button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.checks-error {
+  margin-top: 12px;
+  color: #b33b3b;
+  font-size: 14px;
+  text-align: center;
 }
 
 /* Small phones */

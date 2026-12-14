@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
 
 import { ProviderRequestsReview } from './provider-requests-review';
 
@@ -9,6 +10,28 @@ describe('ProviderRequestsReview', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProviderRequestsReview],
+      providers: [{
+        provide: ActivatedRoute,
+        useValue: {
+          snapshot: {
+            data: {
+              preload: {
+                providerRequests: Array.from({ length: 6 }, (_, index) => ({
+                  id: index + 1,
+                  createdAt: '2026-01-01T10:00:00Z',
+                  updatedAt: '2026-01-01T10:00:00Z',
+                  userName: `Provider ${index + 1}`,
+                  photId: 'photo-id',
+                  policeCheck: 'police-check',
+                  insurance: 'insurance',
+                  selfie: 'selfie',
+                  status: 'PENDING',
+                })),
+              },
+            },
+          },
+        },
+      }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProviderRequestsReview);
@@ -18,5 +41,13 @@ describe('ProviderRequestsReview', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should paginate provider requests', () => {
+    expect(component.visibleRequests.length).toBe(5);
+
+    component.goToPage(2);
+
+    expect(component.visibleRequests.length).toBe(1);
   });
 });

@@ -1,0 +1,102 @@
+<main class="requests-page">
+  <header class="requests-heading">
+    <div>
+      <p class="requests-eyebrow">ADMINISTRATION</p>
+      <h1>Review provider requests</h1>
+      <p class="requests-subtitle">Review provider details and verification documents.</p>
+    </div>
+
+    <div class="requests-count" aria-label="Provider request count">
+      <strong>{{ providerRequests.length }}</strong>
+      <span>{{ providerRequests.length === 1 ? 'request' : 'requests' }}</span>
+    </div>
+  </header>
+
+  <section class="requests-table-wrapper" aria-label="Provider requests">
+    <table class="requests-table">
+      <thead>
+        <tr>
+          <th scope="col">Request details</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (request of visibleRequests; track request.id) {
+          <tr>
+            <td>
+              <article class="request-card">
+                <header class="request-card__header">
+                  <div>
+                    <span class="request-card__label">Request #{{ request.id }}</span>
+                    <h2>{{ request.userName }}</h2>
+                  </div>
+
+                  <span class="request-status" [class.request-status--pending]="request.status === 'PENDING'"
+                    [class.request-status--checking]="request.status === 'CHECKING'"
+                    [class.request-status--completed]="request.status === 'COMPLETED'"
+                    [class.request-status--rejected]="request.status === 'REJECTED'">
+                    {{ request.status }}
+                  </span>
+                </header>
+
+                <dl class="request-details">
+                  <div>
+                    <dt>Created</dt>
+                    <dd>
+                      <time [attr.datetime]="request.createdAt">{{ request.createdAt | date:'MMM d, y, h:mm a' }}</time>
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt>Updated</dt>
+                    <dd>
+                      <time [attr.datetime]="request.updatedAt">{{ request.updatedAt | date:'MMM d, y, h:mm a' }}</time>
+                    </dd>
+                  </div>
+
+                  <div class="request-details__documents">
+                    <dt>Verification documents</dt>
+                    <dd>
+                      <a [href]="request.photId" target="_blank" rel="noopener noreferrer">Photo ID</a>
+                      <a [href]="request.policeCheck" target="_blank" rel="noopener noreferrer">Police check</a>
+                      <a [href]="request.insurance" target="_blank" rel="noopener noreferrer">Insurance</a>
+                      <a [href]="request.selfie" target="_blank" rel="noopener noreferrer">Selfie</a>
+                    </dd>
+                  </div>
+                </dl>
+              </article>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td>
+              <div class="requests-empty">
+                <h2>No provider requests</h2>
+                <p>New provider requests will appear here.</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  @if (providerRequests.length > pageSize) {
+    <nav class="requests-pagination" aria-label="Provider request pages">
+      <button type="button" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+        Previous
+      </button>
+
+      @for (page of pageNumbers; track page) {
+        <button type="button" (click)="goToPage(page)" [attr.aria-current]="currentPage === page ? 'page' : null"
+          [class.requests-pagination__current]="currentPage === page">
+          {{ page }}
+        </button>
+      }
+
+      <button type="button" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+        Next
+      </button>
+    </nav>
+  }
+</main>
