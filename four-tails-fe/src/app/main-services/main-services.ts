@@ -88,6 +88,10 @@ export class MainServices implements OnInit, OnDestroy {
     this.router.navigate(['/sitter-dashboard']);
   }
 
+  navigateAdminPanel() {
+    this.router.navigate(['/admin-panel']);
+  }
+
   navigateToMyBookings() {
     this.router.navigate(['/my-bookings']);
   }

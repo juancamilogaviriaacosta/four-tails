@@ -23,6 +23,9 @@ import { EditSitterProfile } from './edit-sitter-profile/edit-sitter-profile';
 import { editSitterProfileResolver } from './edit-sitter-profile/edit-sitter-profile-resolver';
 import { bookingDetailsResolver } from './booking-details/booking-details-resolver';
 import { BookingDetails } from './booking-details/booking-details';
+import { AdminPanel } from './admin-panel/admin-panel';
+import { ProviderRequestsReview } from './provider-requests-review/provider-requests-review';
+import { providerRequestsReviewResolver } from './provider-requests-review/provider-requests-review-resolver';
 
 export const routes: Routes = [
     { path: '', component: MainServices  },
@@ -39,4 +42,6 @@ export const routes: Routes = [
     { path: 'pet-market', component: PetMarket },
     { path: 'my-orders', component: MyOrders },
     { path: 'edit-sitter-profile', component: EditSitterProfile, canActivate: [authGuard], resolve: { preload: editSitterProfileResolver} },
+    { path: 'admin-panel', component: AdminPanel, canActivate: [authGuard] },
+    { path: 'provider-requests-review', component: ProviderRequestsReview, canActivate: [authGuard], resolve: { preload: providerRequestsReviewResolver} },
 ];

@@ -101,4 +101,9 @@ public class ServicesController {
         List<AddressSuggestionDto> results = ar.searchAddressSuggestions(query.trim());
         return ResponseEntity.ok(results);
     }
+
+    @GetMapping("/api/getProviderRequests/{pageNumber}")
+    public ResponseEntity<List<ProviderRequestDto>> getProviderRequests(@PathVariable("pageNumber") Integer pageNumber) {
+        return ResponseEntity.ok(ss.getProviderRequests(pageNumber));
+    }
 }

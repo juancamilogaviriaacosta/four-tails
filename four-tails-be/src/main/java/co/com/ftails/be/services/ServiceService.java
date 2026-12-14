@@ -1,10 +1,6 @@
 package co.com.ftails.be.services;
 
-import co.com.ftails.be.dtos.BookingDto;
-import co.com.ftails.be.dtos.KindOfPetDto;
-import co.com.ftails.be.dtos.ProviderDto;
-import co.com.ftails.be.dtos.ServiceDto;
-import co.com.ftails.be.dtos.ServiceFeeDto;
+import co.com.ftails.be.dtos.*;
 import co.com.ftails.be.entities.*;
 import co.com.ftails.be.repositories.*;
 import co.com.ftails.be.util.Utils;
@@ -48,6 +44,7 @@ public class ServiceService {
     private final GeoLocationService geoLocationService;
     private final ObjectMapper objectMapper;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final ProviderRequestRepository prr;
 
     @Transactional
 	public Map<String, String> initDatabase() {
@@ -636,5 +633,24 @@ public class ServiceService {
     public BookingDto getBooking(Long bookingId) {
         Booking booking = br.findById(bookingId).get();
         return createBookingDto(booking);
+    }
+
+    public List<ProviderRequestDto> getProviderRequests(Integer pageNumber) {
+        List<ProviderRequestDto> providerRequests = new ArrayList<>();
+        List<ProviderRequest> all = prr.findAll();
+        for (ProviderRequest tmp : all) {
+            ProviderRequestDto dto = new ProviderRequestDto();
+            dto.setId(tmp.getId());
+            dto.setCreatedAt(tmp.getCreatedAt());
+            dto.setInsurance(tmp.getInsurance());
+            dto.setPhotId(tmp.getPhotId());
+            dto.setPoliceCheck(tmp.getPoliceCheck());
+            dto.setSelfie(tmp.getSelfie());
+            dto.setUserName(tmp.getUser().getFirstName() + " " + tmp.getUser().getLastName());
+            dto.setUpdatedAt(tmp.getUpdatedAt());
+            dto.setStatus(tmp.getStatus().name());
+            providerRequests.add(dto);
+        }
+        return providerRequests;
     }
 }
