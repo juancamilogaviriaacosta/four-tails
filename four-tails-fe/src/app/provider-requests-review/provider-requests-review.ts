@@ -54,6 +54,14 @@ export class ProviderRequestsReview {
     }
   }
 
+  approveRequest(request: ProviderRequest): void {
+    request.status = 'COMPLETED';
+  }
+
+  rejectRequest(request: ProviderRequest): void {
+    request.status = 'REJECTED';
+  }
+
   openDocument(title: string, value: string): void {
     const source = this.buildImageSource(value);
 

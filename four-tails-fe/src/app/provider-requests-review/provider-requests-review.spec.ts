@@ -63,4 +63,14 @@ describe('ProviderRequestsReview', () => {
 
     expect(component.selectedDocument).toBeNull();
   });
+
+  it('should approve and reject provider requests', () => {
+    const request = component.providerRequests[0];
+
+    component.approveRequest(request);
+    expect(request.status).toBe('COMPLETED');
+
+    component.rejectRequest(request);
+    expect(request.status).toBe('REJECTED');
+  });
 });

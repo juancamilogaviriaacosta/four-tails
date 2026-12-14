@@ -209,6 +209,59 @@
   cursor: not-allowed;
 }
 
+.request-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e7eeee;
+}
+
+.request-actions button {
+  min-width: 96px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.request-actions__approve {
+  background: var(--blue);
+  color: #fff;
+}
+
+.request-actions__approve:hover:not(:disabled),
+.request-actions__approve:focus-visible {
+  background: var(--blue-dark);
+}
+
+.request-actions__reject {
+  border-color: #d79a9a;
+  background: #fff;
+  color: #9f3d3d;
+}
+
+.request-actions__reject:hover:not(:disabled),
+.request-actions__reject:focus-visible {
+  background: #f9e2e2;
+  border-color: #c97d7d;
+}
+
+.request-actions button:focus-visible {
+  outline: 3px solid #9edce9;
+  outline-offset: 2px;
+}
+
+.request-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .requests-empty {
   padding: 54px 20px;
   text-align: center;
@@ -370,6 +423,15 @@
 
   .request-details__documents {
     grid-column: auto;
+  }
+
+  .request-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .request-actions button {
+    min-width: 0;
   }
 
   .document-modal-backdrop {
