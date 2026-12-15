@@ -214,7 +214,30 @@ button {
   background: #078bb0;
 }
 
+.existing-check-button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--blue);
+  border-radius: 22px;
+  background: #fff;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.existing-check-button:hover:not(:disabled),
+.existing-check-button:focus-visible {
+  background: #eefaff;
+}
+
+.existing-check-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .upload-button:focus-visible,
+.existing-check-button:focus-visible,
 .checks-actions button:focus-visible {
   outline: 3px solid #a6ddea;
   outline-offset: 2px;
@@ -271,6 +294,75 @@ button {
   text-align: center;
 }
 
+.document-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(16 32 79 / 72%);
+}
+
+.document-modal {
+  width: min(760px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgb(16 32 79 / 25%);
+}
+
+.document-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.document-modal__header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.document-modal__header button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #eefaff;
+  color: var(--dark-blue);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.document-modal__header button:hover,
+.document-modal__header button:focus-visible {
+  background: var(--blue);
+  color: #fff;
+}
+
+.document-modal__header button:focus-visible {
+  outline: 3px solid #a6ddea;
+  outline-offset: 2px;
+}
+
+.document-modal__content {
+  max-height: calc(100dvh - 130px);
+  overflow: auto;
+  padding: 20px;
+  background: #f4f7f7;
+}
+
+.document-modal__content img {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 170px);
+  object-fit: contain;
+}
+
 /* Small phones */
 
 @media (max-width: 360px) {
@@ -294,6 +386,19 @@ button {
 
   .check-card h2 {
     font-size: 15px;
+  }
+
+  .document-modal-backdrop {
+    padding: 12px;
+  }
+
+  .document-modal {
+    max-height: calc(100dvh - 24px);
+  }
+
+  .document-modal__content {
+    max-height: calc(100dvh - 100px);
+    padding: 12px;
   }
 
   .status {

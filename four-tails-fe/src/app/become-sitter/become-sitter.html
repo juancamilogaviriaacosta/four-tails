@@ -47,8 +47,11 @@
         (change)="onFileSelected('photId', $event)"
       />
       <button class="upload-button" type="button" (click)="photoIdInput.click()">
-        {{ selectedFiles.photId ? 'Selected' : 'Upload' }}
+        {{ getUploadLabel('photId') }}
       </button>
+      @if (hasExistingCheck('photId')) {
+        <button class="existing-check-button" type="button" (click)="viewCheck('photId')">View</button>
+      }
     </article>
 
     <article class="check-card">
@@ -62,8 +65,11 @@
         (change)="onFileSelected('policeCheck', $event)"
       />
       <button class="upload-button" type="button" (click)="policeCheckInput.click()">
-        {{ selectedFiles.policeCheck ? 'Selected' : 'Upload' }}
+        {{ getUploadLabel('policeCheck') }}
       </button>
+      @if (hasExistingCheck('policeCheck')) {
+        <button class="existing-check-button" type="button" (click)="viewCheck('policeCheck')">View</button>
+      }
     </article>
 
     <article class="check-card">
@@ -80,8 +86,11 @@
         (change)="onFileSelected('insurance', $event)"
       />
       <button class="upload-button" type="button" (click)="insuranceInput.click()">
-        {{ selectedFiles.insurance ? 'Selected' : 'Upload' }}
+        {{ getUploadLabel('insurance') }}
       </button>
+      @if (hasExistingCheck('insurance')) {
+        <button class="existing-check-button" type="button" (click)="viewCheck('insurance')">View</button>
+      }
     </article>
 
     <article class="check-card">
@@ -95,8 +104,11 @@
         (change)="onFileSelected('selfie', $event)"
       />
       <button class="upload-button" type="button" (click)="selfieInput.click()">
-        {{ selectedFiles.selfie ? 'Selected' : 'Upload' }}
+        {{ getUploadLabel('selfie') }}
       </button>
+      @if (hasExistingCheck('selfie')) {
+        <button class="existing-check-button" type="button" (click)="viewCheck('selfie')">View</button>
+      }
     </article>
 
   </section>
@@ -112,3 +124,19 @@
     <p class="checks-error" role="alert">{{ submitError }}</p>
   }
 </div>
+
+@if (selectedDocument) {
+  <div class="document-modal-backdrop" (click)="closeDocument()" (document:keydown.escape)="closeDocument()">
+    <section class="document-modal" role="dialog" aria-modal="true" aria-labelledby="document-modal-title"
+      (click)="$event.stopPropagation()">
+      <header class="document-modal__header">
+        <h2 id="document-modal-title">{{ selectedDocument.title }}</h2>
+        <button type="button" aria-label="Close document" (click)="closeDocument()">×</button>
+      </header>
+
+      <div class="document-modal__content">
+        <img [src]="selectedDocument.source" [alt]="selectedDocument.title" />
+      </div>
+    </section>
+  </div>
+}

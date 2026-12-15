@@ -667,16 +667,16 @@ public class ServiceService {
         return providerRequests;
     }
 
-    public ProviderRequestDto createProviderRequest(Authentication authentication, ProviderRequestDto providerRequestDto) {
-        ProviderRequest providerRequest = new ProviderRequest();
-        providerRequest.setId(providerRequestDto.getId());
-        providerRequest.setInsurance(providerRequestDto.getInsurance());
-        providerRequest.setPhotId(providerRequestDto.getPhotId());
-        providerRequest.setPoliceCheck(providerRequestDto.getPoliceCheck());
-        providerRequest.setSelfie(providerRequestDto.getSelfie());
+    public ProviderRequestDto createProviderRequest(Authentication authentication, ProviderRequestDto dto) {
+        ProviderRequest providerRequest = dto.getId() != null ? prr.findById(dto.getId()).get() : new ProviderRequest();
+        providerRequest.setId(dto.getId());
+        providerRequest.setInsurance(dto.getInsurance());
+        providerRequest.setPhotId(dto.getPhotId());
+        providerRequest.setPoliceCheck(dto.getPoliceCheck());
+        providerRequest.setSelfie(dto.getSelfie());
         providerRequest.setStatus(ProviderRequestStatus.CHECKING);
         providerRequest.setUser(ur.findByEmail(authentication.getName()).get());
         prr.save(providerRequest);
-        return providerRequestDto;
+        return dto;
     }
 }
