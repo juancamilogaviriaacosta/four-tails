@@ -638,15 +638,17 @@ public class ServiceService {
 
     private ProviderRequestDto createProviderRequestDto(ProviderRequest providerRequest) {
         ProviderRequestDto dto = new ProviderRequestDto();
-        dto.setId(providerRequest.getId());
-        dto.setCreatedAt(providerRequest.getCreatedAt());
-        dto.setInsurance(providerRequest.getInsurance());
-        dto.setPhotId(providerRequest.getPhotId());
-        dto.setPoliceCheck(providerRequest.getPoliceCheck());
-        dto.setSelfie(providerRequest.getSelfie());
-        dto.setUserName(providerRequest.getUser().getFirstName() + " " + providerRequest.getUser().getLastName());
-        dto.setUpdatedAt(providerRequest.getUpdatedAt());
-        dto.setStatus(providerRequest.getStatus().name());
+        if (providerRequest != null) {
+            dto.setId(providerRequest.getId());
+            dto.setCreatedAt(providerRequest.getCreatedAt());
+            dto.setInsurance(providerRequest.getInsurance());
+            dto.setPhotId(providerRequest.getPhotId());
+            dto.setPoliceCheck(providerRequest.getPoliceCheck());
+            dto.setSelfie(providerRequest.getSelfie());
+            dto.setUserName(providerRequest.getUser().getFirstName() + " " + providerRequest.getUser().getLastName());
+            dto.setUpdatedAt(providerRequest.getUpdatedAt());
+            dto.setStatus(providerRequest.getStatus().name());
+        }
         return dto;
     }
 
@@ -659,7 +661,7 @@ public class ServiceService {
 
     public List<ProviderRequestDto> getProviderRequests(Integer pageNumber) {
         List<ProviderRequestDto> providerRequests = new ArrayList<>();
-        List<ProviderRequest> all = prr.findAll();
+        List<ProviderRequest> all = prr.findUnverifiedProviderRequests();
         for (ProviderRequest tmp : all) {
             ProviderRequestDto dto = createProviderRequestDto(tmp);
             providerRequests.add(dto);
