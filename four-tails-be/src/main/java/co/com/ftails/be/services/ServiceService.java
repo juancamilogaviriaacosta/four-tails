@@ -22,11 +22,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @org.springframework.stereotype.Service
 @AllArgsConstructor
@@ -636,7 +632,7 @@ public class ServiceService {
         return createBookingDto(booking);
     }
 
-    private ProviderRequestDto createProviderRequestDto(ProviderRequest providerRequest) {
+    private ProviderRequestDto toProviderRequestDto(ProviderRequest providerRequest) {
         ProviderRequestDto dto = new ProviderRequestDto();
         if (providerRequest != null) {
             dto.setId(providerRequest.getId());
@@ -655,7 +651,7 @@ public class ServiceService {
     public ProviderRequestDto getProviderRequest(Authentication authentication) {
         User user = ur.findByEmail(authentication.getName()).get();
         ProviderRequest tmp = prr.findByUserId(user.getId());
-        ProviderRequestDto dto = createProviderRequestDto(tmp);
+        ProviderRequestDto dto = toProviderRequestDto(tmp);
         return dto;
     }
 
@@ -663,7 +659,7 @@ public class ServiceService {
         List<ProviderRequestDto> providerRequests = new ArrayList<>();
         List<ProviderRequest> all = prr.findUnverifiedProviderRequests();
         for (ProviderRequest tmp : all) {
-            ProviderRequestDto dto = createProviderRequestDto(tmp);
+            ProviderRequestDto dto = toProviderRequestDto(tmp);
             providerRequests.add(dto);
         }
         return providerRequests;
@@ -680,5 +676,15 @@ public class ServiceService {
         providerRequest.setUser(ur.findByEmail(authentication.getName()).get());
         prr.save(providerRequest);
         return dto;
+    }
+
+    public ProviderRequestDto replyProviderRequest(Authentication authentication, ProviderRequestDto dto) {
+        ProviderRequest providerRequest = prr.findById(dto.getId()).get();
+        providerRequest.setStatus(ProviderRequestStatus.valueOf(dto.getStatus()));
+        Provider provider = pr.findByUserEmail(providerRequest.getUser().getEmail()).get();
+        provider.setVerified(ProviderRequestStatus.COMPLETED.equals(providerRequest.getStatus()));
+        pr.save(provider);
+        prr.save(providerRequest);
+        return toProviderRequestDto(providerRequest);
     }
 }

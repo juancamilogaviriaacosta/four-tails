@@ -117,4 +117,9 @@ public class ServicesController {
     public ResponseEntity<ProviderRequestDto> createProviderRequest(Authentication authentication, @RequestBody ProviderRequestDto dto) {
         return ResponseEntity.ok(ss.createProviderRequest(authentication, dto));
     }
+
+    @PostMapping("/api/replyProviderRequest")
+    public ResponseEntity<ProviderRequestDto> replyProviderRequest(Authentication authentication, @RequestBody ProviderRequestDto dto) {
+        return ResponseEntity.ok(ss.replyProviderRequest(authentication, dto));
+    }
 }

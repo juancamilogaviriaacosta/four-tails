@@ -71,11 +71,11 @@
 
                 <footer class="request-actions">
                   <button type="button" class="request-actions__approve"
-                    (click)="approveRequest(request)" [disabled]="request.status === 'COMPLETED'">
+                    (click)="replyProviderRequest(request, 'COMPLETED')" [disabled]="request.status === 'COMPLETED'">
                     Approve
                   </button>
                   <button type="button" class="request-actions__reject"
-                    (click)="rejectRequest(request)" [disabled]="request.status === 'REJECTED'">
+                    (click)="replyProviderRequest(request, 'REJECTED')" [disabled]="request.status === 'REJECTED'">
                     Reject
                   </button>
                 </footer>

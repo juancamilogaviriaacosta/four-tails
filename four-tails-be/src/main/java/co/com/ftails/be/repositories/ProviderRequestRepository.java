@@ -10,7 +10,7 @@ public interface ProviderRequestRepository extends JpaRepository<ProviderRequest
     ProviderRequest findByUserId(Long userId);
 
     @Query(value = """
-        SELECT pr.*
+        SELECT DISTINCT pr.*
         FROM provider_requests pr
         INNER JOIN users us ON pr.user_id = us.id
         INNER JOIN user_roles ur ON ur.user_id = us.id

@@ -1,6 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { ApiUrlService } from '../utils/api-url.service';
 
 interface ProviderRequest {
   id: number;
@@ -31,7 +33,7 @@ export class ProviderRequestsReview {
   providerRequests: ProviderRequest[];
   selectedDocument: DocumentPreview | null = null;
 
-  constructor(route: ActivatedRoute) {
+  constructor(public route: ActivatedRoute, public cdr: ChangeDetectorRef, public http: HttpClient, public apiUrl: ApiUrlService) {
     this.providerRequests = route.snapshot.data['preload'].providerRequests ?? [];
   }
 
@@ -54,12 +56,18 @@ export class ProviderRequestsReview {
     }
   }
 
-  approveRequest(request: ProviderRequest): void {
-    request.status = 'COMPLETED';
-  }
-
-  rejectRequest(request: ProviderRequest): void {
-    request.status = 'REJECTED';
+  replyProviderRequest(request: ProviderRequest, status: string): void {
+    this.http.post(`${this.apiUrl.apiUrl}/api/replyProviderRequest`, { id: request.id, status: status })
+    .subscribe({
+      next: () => {
+        request.status = status;
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Error cancelling booking:', error);
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   openDocument(title: string, value: string): void {
