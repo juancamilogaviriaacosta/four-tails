@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiUrlService } from '../utils/api-url.service';
 
 type ProviderCheckKey = 'photId' | 'policeCheck' | 'insurance' | 'selfie';
@@ -16,13 +16,17 @@ export class BecomeSitter {
   readonly selectedFiles: Partial<Record<ProviderCheckKey, File>> = {};
   isSubmitting = false;
   submitError = '';
+  providerRequest;
 
   constructor(
     public cdr: ChangeDetectorRef,
+    private ar: ActivatedRoute, 
     private readonly http: HttpClient,
     private readonly apiUrl: ApiUrlService,
     private readonly router: Router,
-  ) {}
+  ) {
+    this.providerRequest = this.ar.snapshot.data['preload'].providerRequest;
+  }
 
   onFileSelected(check: ProviderCheckKey, event: Event): void {
     const input = event.target as HTMLInputElement;

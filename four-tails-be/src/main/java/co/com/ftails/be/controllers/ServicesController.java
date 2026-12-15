@@ -103,6 +103,11 @@ public class ServicesController {
         return ResponseEntity.ok(results);
     }
 
+    @GetMapping("/api/getProviderRequest")
+    public ResponseEntity<ProviderRequestDto> getProviderRequest(Authentication authentication) {
+        return ResponseEntity.ok(ss.getProviderRequest(authentication));
+    }
+
     @GetMapping("/api/getProviderRequests/{pageNumber}")
     public ResponseEntity<List<ProviderRequestDto>> getProviderRequests(@PathVariable("pageNumber") Integer pageNumber) {
         return ResponseEntity.ok(ss.getProviderRequests(pageNumber));

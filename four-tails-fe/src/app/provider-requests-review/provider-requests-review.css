@@ -85,7 +85,10 @@
 
 .requests-table td {
   padding: 0;
-  border-top: 1px solid #e7eeee;
+}
+
+.requests-table tbody tr + tr td {
+  border-top: 5px solid #e7eeee;
 }
 
 .request-card {

@@ -27,6 +27,7 @@ import { AdminPanel } from './admin-panel/admin-panel';
 import { ProviderRequestsReview } from './provider-requests-review/provider-requests-review';
 import { providerRequestsReviewResolver } from './provider-requests-review/provider-requests-review-resolver';
 import { ManageServices } from './manage-services/manage-services';
+import { becomeSitterResolver } from './become-sitter/become-sitter-resolver';
 
 export const routes: Routes = [
     { path: '', component: MainServices  },
@@ -36,7 +37,7 @@ export const routes: Routes = [
     { path: 'messages', component: Messages },
     { path: 'notifications', component: Notifications, canActivate: [authGuard], resolve: { preload: notificationsResolver } },
     { path: 'edit-profile', component: EditProfile, canActivate: [authGuard], resolve: { preload: editProfileResolver }},
-    { path: 'become-sitter', component: BecomeSitter },
+    { path: 'become-sitter', component: BecomeSitter, canActivate: [authGuard], resolve: { preload: becomeSitterResolver } },
     { path: 'sitter-dashboard', component: SitterDashboard },
     { path: 'my-bookings', component: MyBookings, canActivate: [authGuard], resolve: { preload: myBookingsResolver } },
     { path: 'booking-details/:id', component: BookingDetails, canActivate: [authGuard], resolve: { preload: bookingDetailsResolver } },

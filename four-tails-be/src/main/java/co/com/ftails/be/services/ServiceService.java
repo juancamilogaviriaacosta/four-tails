@@ -636,20 +636,32 @@ public class ServiceService {
         return createBookingDto(booking);
     }
 
+    private ProviderRequestDto createProviderRequestDto(ProviderRequest providerRequest) {
+        ProviderRequestDto dto = new ProviderRequestDto();
+        dto.setId(providerRequest.getId());
+        dto.setCreatedAt(providerRequest.getCreatedAt());
+        dto.setInsurance(providerRequest.getInsurance());
+        dto.setPhotId(providerRequest.getPhotId());
+        dto.setPoliceCheck(providerRequest.getPoliceCheck());
+        dto.setSelfie(providerRequest.getSelfie());
+        dto.setUserName(providerRequest.getUser().getFirstName() + " " + providerRequest.getUser().getLastName());
+        dto.setUpdatedAt(providerRequest.getUpdatedAt());
+        dto.setStatus(providerRequest.getStatus().name());
+        return dto;
+    }
+
+    public ProviderRequestDto getProviderRequest(Authentication authentication) {
+        User user = ur.findByEmail(authentication.getName()).get();
+        ProviderRequest tmp = prr.findByUserId(user.getId());
+        ProviderRequestDto dto = createProviderRequestDto(tmp);
+        return dto;
+    }
+
     public List<ProviderRequestDto> getProviderRequests(Integer pageNumber) {
         List<ProviderRequestDto> providerRequests = new ArrayList<>();
         List<ProviderRequest> all = prr.findAll();
         for (ProviderRequest tmp : all) {
-            ProviderRequestDto dto = new ProviderRequestDto();
-            dto.setId(tmp.getId());
-            dto.setCreatedAt(tmp.getCreatedAt());
-            dto.setInsurance(tmp.getInsurance());
-            dto.setPhotId(tmp.getPhotId());
-            dto.setPoliceCheck(tmp.getPoliceCheck());
-            dto.setSelfie(tmp.getSelfie());
-            dto.setUserName(tmp.getUser().getFirstName() + " " + tmp.getUser().getLastName());
-            dto.setUpdatedAt(tmp.getUpdatedAt());
-            dto.setStatus(tmp.getStatus().name());
+            ProviderRequestDto dto = createProviderRequestDto(tmp);
             providerRequests.add(dto);
         }
         return providerRequests;
