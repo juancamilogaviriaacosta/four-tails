@@ -1,5 +1,6 @@
 package co.com.ftails.be.util;
 
+import co.com.ftails.be.entities.RoleType;
 import co.com.ftails.be.entities.User;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -26,7 +27,7 @@ public class JwtService {
         this.signingKey = Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public String generateToken(User user) {
+    public String generateToken(User user, Boolean providerVerified) {
         Instant issuedAt = Instant.now();
         return Jwts.builder()
                 .subject(user.getEmail())
@@ -35,6 +36,7 @@ public class JwtService {
                 .claim("firstName", user.getFirstName())
                 .claim("lastName", user.getLastName())
                 .claim("role", user.getRoles().getFirst().getName())
+                .claim("providerVerified", providerVerified)
                 .issuedAt(Date.from(issuedAt))
                 .expiration(Date.from(issuedAt.plus(365, ChronoUnit.DAYS)))
                 .signWith(signingKey)

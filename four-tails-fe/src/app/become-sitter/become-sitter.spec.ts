@@ -92,6 +92,7 @@ describe('BecomeSitter', () => {
     component.onFileSelected('photId', { target: input } as unknown as Event);
 
     expect(component.selectedFiles.photId).toBe(file);
+    expect(component.hasCheckFile('photId')).toBe(true);
     httpTesting.expectNone('http://localhost:8080/api/createProviderRequest');
   });
 

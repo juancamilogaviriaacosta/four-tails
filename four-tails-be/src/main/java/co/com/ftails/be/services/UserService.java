@@ -53,6 +53,12 @@ public class UserService {
         return userToDto(savedUser);
     }
 
+    private boolean providerVerified(User user) {
+        boolean providerVerified = user.getRoles().stream().anyMatch(role -> RoleType.PROVIDER.name().equals(role.getName()))
+                && pr.findByUserEmail(user.getEmail()).map(Provider::getVerified).orElse(false);
+        return providerVerified;
+    }
+
     public String authenticate(String email, String password) {
         if (email == null || password == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
@@ -62,7 +68,7 @@ public class UserService {
                 .filter(candidate -> passwordEncoder.matches(password, candidate.getPassword()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
 
-        return jwtService.generateToken(user);
+        return jwtService.generateToken(user, providerVerified(user));
     }
 
     private UserDto userToDto(User user) {
@@ -75,7 +81,7 @@ public class UserService {
         response.setBirthDate(user.getBirthDate());
         response.setAddress(user.getAddress());
         response.setPhone(user.getPhone());
-        response.setToken(jwtService.generateToken(user));
+        response.setToken(jwtService.generateToken(user, providerVerified(user)));
         return response;
     }
 

@@ -18,6 +18,7 @@ public interface ProviderRepository extends JpaRepository<Provider, Long> {
         FROM providers p
         INNER JOIN service_fees sf ON p.id = sf.provider_id
         WHERE sf.service_id = :serviceId
+        AND p.verified = true
         AND p.location IS NOT NULL
         AND ST_DWithin(p.location, ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326 )::geography, :radiusMeters)
     """, nativeQuery = true)

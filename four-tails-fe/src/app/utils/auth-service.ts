@@ -7,6 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import { ApiUrlService } from './api-url.service';
 
 interface JwtPayload {
+  providerVerified?: unknown;
   role?: unknown;
   email?: unknown;
   id?: unknown;
@@ -48,6 +49,11 @@ export class AuthService {
 
   signUp(form: any) {
     return this.http.post(`${this.apiUrl.apiUrl}/api/signUp`, form);
+  }
+
+  providerVerified() {
+    const providerVerified = this.getTokenPayload()?.providerVerified;
+    return providerVerified;
   }
 
   getRole(): string | null {

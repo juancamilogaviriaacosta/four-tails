@@ -49,7 +49,7 @@
       <button class="upload-button" type="button" (click)="photoIdInput.click()">
         {{ getUploadLabel('photId') }}
       </button>
-      @if (hasExistingCheck('photId')) {
+      @if (hasCheckFile('photId')) {
         <button class="existing-check-button" type="button" (click)="viewCheck('photId')">View</button>
       }
     </article>
@@ -67,7 +67,7 @@
       <button class="upload-button" type="button" (click)="policeCheckInput.click()">
         {{ getUploadLabel('policeCheck') }}
       </button>
-      @if (hasExistingCheck('policeCheck')) {
+      @if (hasCheckFile('policeCheck')) {
         <button class="existing-check-button" type="button" (click)="viewCheck('policeCheck')">View</button>
       }
     </article>
@@ -88,7 +88,7 @@
       <button class="upload-button" type="button" (click)="insuranceInput.click()">
         {{ getUploadLabel('insurance') }}
       </button>
-      @if (hasExistingCheck('insurance')) {
+      @if (hasCheckFile('insurance')) {
         <button class="existing-check-button" type="button" (click)="viewCheck('insurance')">View</button>
       }
     </article>
@@ -106,7 +106,7 @@
       <button class="upload-button" type="button" (click)="selfieInput.click()">
         {{ getUploadLabel('selfie') }}
       </button>
-      @if (hasExistingCheck('selfie')) {
+      @if (hasCheckFile('selfie')) {
         <button class="existing-check-button" type="button" (click)="viewCheck('selfie')">View</button>
       }
     </article>

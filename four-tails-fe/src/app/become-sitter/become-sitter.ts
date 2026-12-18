@@ -121,6 +121,10 @@ export class BecomeSitter {
     return Boolean(this.providerRequest?.[check]);
   }
 
+  hasCheckFile(check: ProviderCheckKey): boolean {
+    return Boolean(this.selectedFiles[check] || this.hasExistingCheck(check));
+  }
+
   getUploadLabel(check: ProviderCheckKey): string {
     return this.hasExistingCheck(check) ? 'Replace' : 'Upload';
   }

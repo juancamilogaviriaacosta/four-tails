@@ -18,6 +18,7 @@ public interface ProviderRequestRepository extends JpaRepository<ProviderRequest
         INNER JOIN providers pro ON pro.user_id = us.id
         WHERE ro.name = 'PROVIDER'
         AND pro.verified = false
+        AND pr.status = 'CHECKING'
         ORDER BY pr.created_at ASC
     """, nativeQuery = true)
     List<ProviderRequest> findUnverifiedProviderRequests();

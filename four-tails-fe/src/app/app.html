@@ -88,11 +88,11 @@
     <button class="mobile-messages" type="button" (click)="navigateToFindSitter()">Find a Sitter</button>
     <button class="mobile-messages" type="button" (click)="navigateToPetMarket()">Pet market</button>
 
-    @if (authService.getRole()?.toLowerCase() === 'provider') {
+    @if (authService.getRole() === 'PROVIDER' && authService.providerVerified()) {
       <button class="mobile-messages" type="button" (click)="navigateSitterDashboard()">Dashboard</button>
     }
 
-    @if (authService.getRole()?.toLowerCase() !== 'provider') {
+    @if (authService.getRole() === 'CLIENT' || (authService.getRole() === 'PROVIDER' && !authService.providerVerified())) {
       <button class="mobile-messages" type="button" (click)="navigateToBecomeSitter()">Become a sitter</button>
     }
 
@@ -101,7 +101,7 @@
       <button class="mobile-messages" type="button" (click)="navigateToMessages()">Messages <span class="mobile-event-count" aria-label="2 eventos">2</span></button>
       <button class="mobile-notifications" type="button" (click)="navigateToNotifications()">Notifications <span class="mobile-event-count" aria-label="1 evento">1</span></button>
       <button class="mobile-messages" type="button" (click)="navigateToProfile()">Edit Profile</button>
-      @if (authService.getRole()?.toLowerCase() === 'provider') {
+      @if (authService.getRole() === 'PROVIDER') {
         <button class="mobile-messages" type="button" (click)="navigateToProviderProfile()">Edit provider profile</button>
       }
       <button class="mobile-messages" type="button" (click)="logout()">Logout</button>
