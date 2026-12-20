@@ -28,7 +28,7 @@ export class GooglePlacesService {
     const autocomplete = new PlaceAutocompleteElement();
 
     // Solo Australia
-    autocomplete.includedRegionCodes = ['au'];
+    autocomplete.includedRegionCodes = ['au', 'co'];
     autocomplete.placeholder = 'Enter your address...';
     return autocomplete;
   }

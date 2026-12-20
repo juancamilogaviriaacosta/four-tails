@@ -62,7 +62,7 @@ export class FindSitterSearchForm {
   searchingAddresses = false;
 
   constructor(public cdr: ChangeDetectorRef) {
-    this.addressQuery$.pipe(debounceTime(300), distinctUntilChanged(), switchMap(query => {
+    /*this.addressQuery$.pipe(debounceTime(300), distinctUntilChanged(), switchMap(query => {
       if (query.length < 3) {
         this.searchingAddresses = false;
         this.cdr.markForCheck();
@@ -78,7 +78,7 @@ export class FindSitterSearchForm {
       this.addressSuggestions = results;
       this.searchingAddresses = false;
       this.cdr.markForCheck();
-    });
+    });*/
   }
 
   get selectedPetSummary(): string {

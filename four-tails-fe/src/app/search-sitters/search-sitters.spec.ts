@@ -3,6 +3,7 @@ import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { SearchSitters } from './search-sitters';
+import { GooglePlacesService } from '../utils/google-places.service';
 
 describe('SearchSitters', () => {
   let component: SearchSitters;
@@ -40,6 +41,15 @@ describe('SearchSitters', () => {
             },
           },
         },
+        {
+          provide: GooglePlacesService,
+          useValue: {
+            createAutocomplete: vi.fn().mockImplementation(async () =>
+              document.createElement('gmp-place-autocomplete') as unknown as
+                Awaited<ReturnType<GooglePlacesService['createAutocomplete']>>
+            ),
+          },
+        },
       ],
     }).compileComponents();
 
@@ -65,10 +75,15 @@ describe('SearchSitters', () => {
     expect(component.services).toEqual([{ id: 'walking', name: 'Walking' }]);
   });
 
-  it('passes the selected radius and location to the edit-search form', () => {
+  it('passes the selected radius and location to the edit-search form', async () => {
     fixture.detectChanges();
     (fixture.nativeElement.querySelector('.edit-search-button') as HTMLButtonElement).click();
     fixture.detectChanges();
+    await fixture.whenStable();
+    const addressAutocomplete = fixture.nativeElement.querySelector(
+      'gmp-place-autocomplete',
+    ) as (HTMLElement & { value: string }) | null;
+    expect(addressAutocomplete?.value).toBe('Toowoomba');
     expect(fixture.nativeElement.querySelector('.location-radius-summary')?.textContent).toContain('42.5 km radius');
     (fixture.nativeElement.querySelector('.edit-radius-button') as HTMLButtonElement).click();
     fixture.detectChanges();

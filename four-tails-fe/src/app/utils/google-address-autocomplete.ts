@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   EventEmitter,
+  Input,
   OnInit,
   Output,
   ViewChild
@@ -19,6 +20,7 @@ import { GooglePlacesService } from './google-places.service';
 })
 export class GoogleAddressAutocomplete implements OnInit {
 
+  @Input() address = '';
   @ViewChild('autocompleteContainer', { static: true }) container!: ElementRef<HTMLDivElement>;
   @Output() addressSelected = new EventEmitter<any>();
 
@@ -28,6 +30,7 @@ export class GoogleAddressAutocomplete implements OnInit {
   async ngOnInit(): Promise<void> {
     try {
       const autocomplete = await this.googlePlaces.createAutocomplete();
+      autocomplete.value = this.address;
 
       autocomplete.addEventListener(
         'gmp-select',
