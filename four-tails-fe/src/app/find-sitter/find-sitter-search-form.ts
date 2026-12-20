@@ -17,6 +17,7 @@ import {
   AddressAutocompleteService,
   AddressSuggestion
 } from './address-autocomplete.service';
+import { GoogleAddressAutocomplete } from '../utils/google-address-autocomplete';
 
 export interface SitterSearchFilters {
   pets: { id: number | string; quantity: number }[];
@@ -31,7 +32,7 @@ export interface SitterSearchFilters {
 
 @Component({
   selector: 'app-find-sitter-search-form',
-  imports: [FormsModule],
+  imports: [FormsModule, GoogleAddressAutocomplete],
   templateUrl: './find-sitter-search-form.html',
   styleUrl: './find-sitter-search-form.css',
 })
@@ -175,6 +176,12 @@ export class FindSitterSearchForm {
 
     this.addressSuggestions = [];
     this.locationError = '';
+  }
+
+  onAddressSelected(address: any): void {
+    this.address = address.formattedAddress;
+    this.latitude = address.latitude;
+    this.longitude = address.longitude;
   }
 
   onSubmit(form: NgForm): void {

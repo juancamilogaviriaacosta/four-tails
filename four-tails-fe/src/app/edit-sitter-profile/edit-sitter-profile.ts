@@ -17,6 +17,7 @@ import { Geolocation } from '@capacitor/geolocation';
 import { EnumConverterPipe } from '../utils/enum-converter.pipe';
 import { ApiUrlService } from '../utils/api-url.service';
 import { AuthService } from '../utils/auth-service';
+import { GoogleAddressAutocomplete } from '../utils/google-address-autocomplete';
 
 interface SitterServiceRate extends ServiceOption {
   amount: number | null;
@@ -47,7 +48,7 @@ const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-edit-sitter-profile',
-  imports: [FormsModule, EnumConverterPipe],
+  imports: [FormsModule, EnumConverterPipe, GoogleAddressAutocomplete],
   templateUrl: './edit-sitter-profile.html',
   styleUrl: './edit-sitter-profile.css',
 })
@@ -220,6 +221,12 @@ export class EditSitterProfile {
       this.cdr.markForCheck();
       this.gettingLocation = false;
     }
+  }
+
+  onAddressSelected(address: any): void {
+    this.address = address.formattedAddress;
+    this.latitude = address.latitude;
+    this.longitude = address.longitude;
   }
 
   setSitterProfile(): void {

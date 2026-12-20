@@ -100,7 +100,13 @@
         </div>
 
         <div class="form-grid">
-          <div class="field-group">
+
+          <div class="form-field">
+            <label for="your-address">Your address</label>
+            <app-google-address-autocomplete (addressSelected)="onAddressSelected($event)"></app-google-address-autocomplete>
+          </div>
+
+          <!--<div class="field-group">
             <label for="your-address">Address</label>
             <div class="address-autocomplete">
               <div class="address-field">
@@ -142,7 +148,7 @@
             @if (locationError) {
               <small class="location-error">{{ locationError }}</small>
             }
-          </div>
+          </div>-->
 
           <div class="field-group">
             <label for="coverage-radius">Coverage radius</label>

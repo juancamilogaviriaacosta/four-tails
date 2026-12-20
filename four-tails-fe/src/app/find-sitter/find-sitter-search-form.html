@@ -16,6 +16,16 @@
 
 	<div class="form-field">
 		<label for="your-address">Your address</label>
+		<app-google-address-autocomplete (addressSelected)="onAddressSelected($event)"></app-google-address-autocomplete>
+		<small class="location-radius-summary">
+			Using selected location ({{ radius }} km radius)
+			<button class="edit-radius-button" type="button" (click)="openRadiusModal()">Edit radius</button>
+		</small>
+	</div>
+
+	<!--
+	<div class="form-field">
+		<label for="your-address">Your address</label>
 		<div class="address-autocomplete">
 			<div class="address-field">
 				<input
@@ -67,6 +77,7 @@
 		<small class="location-error">{{ locationError }}</small>
 		}
 	</div>
+	-->
 
 
 	<div class="form-field">
