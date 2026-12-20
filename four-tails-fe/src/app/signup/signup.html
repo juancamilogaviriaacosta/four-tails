@@ -34,7 +34,7 @@
                 <p class="password-error">Passwords do not match.</p>
             }
             @if (isWeb) {
-                <app-turnstile [siteKey]="environment.turnstileSiteKey" (tokenChange)="onTurnstileTokenChange($event)"/>
+                <app-turnstile [siteKey]="turnstileSiteKey" (tokenChange)="onTurnstileTokenChange($event)"/>
             }
             <button type="submit" class="btn-login"
                     [disabled]="loginForm.invalid || model.password !== model.confirmPassword">

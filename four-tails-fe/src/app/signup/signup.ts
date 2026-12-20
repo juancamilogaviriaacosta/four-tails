@@ -8,8 +8,8 @@ import { CommonModule } from '@angular/common';
 import messagesEn from './messages-en.json';
 import messagesEs from './messages-es.json';
 import { TurnstileComponent } from '../utils/turnstile.component';
-import { environment } from '../../environments/environment';
 import { Capacitor } from '@capacitor/core';
+import { ConfigService } from '../utils/config.service';
 
 @Component({
   selector: 'app-signup',
@@ -26,7 +26,7 @@ export class Signup {
   @Input() modalMode = false;
   @Output() closed = new EventEmitter<void>();
   turnstileToken = signal<string | null>(null);
-  readonly environment = environment;
+  turnstileSiteKey;
   readonly isWeb = !Capacitor.isNativePlatform();
 
   model: any = {
@@ -37,7 +37,8 @@ export class Signup {
     confirmPassword: '',
   };
 
-  constructor(public router: Router, public auth: AuthService, public loadingService: LoadingService) {
+  constructor(public router: Router, public auth: AuthService, public loadingService: LoadingService, public configService: ConfigService) {
+    this.turnstileSiteKey = configService.settings.turnstileSiteKey;
   }
 
   onTurnstileTokenChange(token: string | null): void {

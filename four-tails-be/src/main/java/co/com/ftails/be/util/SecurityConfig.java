@@ -30,6 +30,7 @@ public class SecurityConfig {
             "/api/auth",
             "/api/signUp",
             "/api/register",
+            "/api/getConfig",
             "/api/initDatabase",
             "/api/getServices",
             "/api/getKindOfPets",
